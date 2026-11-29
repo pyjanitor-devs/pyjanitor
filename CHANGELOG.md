@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`.
+-   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
 
 ## [v0.32.85] - 2026-12-04
 

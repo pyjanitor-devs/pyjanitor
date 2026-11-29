@@ -61,6 +61,30 @@ def fake_api(monkeypatch):
     _clear_rate_cache()
 
 
+@pytest.fixture
+def rate_api(monkeypatch):
+    """Replace the rates API with a stub and drop cached rates afterwards.
+
+    Yields ``install(payload_for_call)``. It routes ``requests.get`` to
+    ``payload_for_call(params, call)``, where ``call`` is 1-based, and
+    returns the list of request parameters recorded so far.
+    """
+
+    def install(payload_for_call):
+        calls = []
+
+        def fake_get(url, params=None, timeout=None):
+            calls.append(params)
+            return _FakeResponse(payload_for_call(params, len(calls)))
+
+        _clear_rate_cache()
+        monkeypatch.setattr(finance.requests, "get", fake_get)
+        return calls
+
+    yield install
+    _clear_rate_cache()
+
+
 @pytest.mark.finance
 def test_requests_frankfurter_latest_rate(dataframe, fake_api):
     """Test a new column uses the Frankfurter base and quotes parameters."""
@@ -233,6 +257,65 @@ def test_historical_rate_is_cached(dataframe, monkeypatch):
     dataframe.convert_currency("a", "USD", "EUR", historical_date=historical_date)
     assert len(calls) == 1
     _clear_rate_cache()
+
+
+@pytest.mark.finance
+@pytest.mark.parametrize(
+    ("quote_day", "is_final"),
+    [
+        (date(2026, 11, 20), True),
+        (date(2026, 11, 21), True),
+        (date(2026, 11, 22), False),
+        (date(2026, 11, 27), False),
+        (date(2026, 11, 28), False),
+        (date(2026, 11, 29), False),
+    ],
+)
+def test_is_final_rate_date(quote_day, is_final):
+    """Test a rate date is final only once it is seven days old."""
+    assert finance.is_final_rate_date(quote_day, date(2026, 11, 28)) is is_final
+    assert finance.RATE_CACHE_LAG_DAYS == 7
+
+
+@pytest.mark.finance
+@pytest.mark.parametrize("days_back", range(0, 9))
+def test_cache_starts_after_lag(rate_api, days_back):
+    """Test dates inside the lag are requested again; older ones are cached."""
+    calls = rate_api(lambda params, call: _rate_payload(params))
+    quote_day = date.today() - timedelta(days=days_back)
+    rate = finance.fetch_exchange_rate("USD", "EUR", quote_day)
+    again = finance.fetch_exchange_rate("USD", "EUR", quote_day)
+    expected_calls = 1 if days_back >= finance.RATE_CACHE_LAG_DAYS else 2
+    assert len(calls) == expected_calls
+    assert (rate, again) == (0.5, 0.5)
+
+
+@pytest.mark.finance
+def test_unpublished_rate_is_not_cached(rate_api):
+    """Test a recent date answered with an older rate is requested again.
+
+    Before about 16:00 CET, Frankfurter answers yesterday's date with the
+    rate from the day before. That answer must not be cached.
+    """
+    pending = date.today() - timedelta(days=1)
+    older = pending - timedelta(days=1)
+
+    def payload(params, call):
+        published = older if call == 1 else pending
+        return [
+            {
+                "date": published.isoformat(),
+                "base": "USD",
+                "quote": "EUR",
+                "rate": 0.5 if call == 1 else 0.25,
+            }
+        ]
+
+    calls = rate_api(payload)
+    first = finance.fetch_exchange_rate("USD", "EUR", pending)
+    second = finance.fetch_exchange_rate("USD", "EUR", pending)
+    assert (first, second) == (0.5, 0.25)
+    assert len(calls) == 2
 
 
 @pytest.mark.finance

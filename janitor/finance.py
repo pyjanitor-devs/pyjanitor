@@ -3,7 +3,7 @@
 import json
 import math
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from functools import lru_cache
 from typing import Optional
 from urllib.parse import urlparse
@@ -621,6 +621,36 @@ def exchange_rate_day(historical_date: Optional[date]) -> Optional[date]:
     return quote_day
 
 
+# A rate date is cached only once it is this many days in the past. The
+# ECB publishes at about 16:00 CET, so "yesterday" on a machine whose
+# calendar is ahead of the ECB's can still be unpublished, and Frankfurter
+# then answers with an older observation. Weekends and the four-day
+# Christmas and Easter breaks leave later dates without an observation of
+# their own. Seven days clears both.
+RATE_CACHE_LAG_DAYS = 7
+
+
+def is_final_rate_date(quote_day: date, today: Optional[date] = None) -> bool:
+    """Return whether the rate for ``quote_day`` can no longer change.
+
+    The ECB publishes each rate once, at about 16:00 CET, and Frankfurter
+    answers a date without an observation with the previous one. A rate is
+    safe to cache only when the observation for ``quote_day`` must already
+    exist, which is ``RATE_CACHE_LAG_DAYS`` or more days after it.
+
+    Args:
+        quote_day: Calendar date of the rate.
+        today: Calendar date to count back from. Defaults to today.
+
+    Returns:
+        True when ``quote_day`` is at least ``RATE_CACHE_LAG_DAYS``
+        before ``today``.
+    """
+    if today is None:
+        today = date.today()
+    return quote_day <= today - timedelta(days=RATE_CACHE_LAG_DAYS)
+
+
 def fetch_exchange_rate(
     from_currency: Optional[str] = None,
     to_currency: Optional[str] = None,
@@ -634,8 +664,10 @@ def fetch_exchange_rate(
     on 1999-01-04. A date with no published observation, such as a
     weekend or a TARGET holiday, uses the previous published rate.
 
-    A date before today is cached. The latest rate and today's date
-    are requested every time.
+    A date at least seven days old is cached, because its rate can no
+    longer change. The latest rate and more recent dates are requested
+    every time: the ECB publishes at about 16:00 CET, so a recent date
+    can still be answered with an older observation.
 
     Args:
         from_currency: Currency code to convert from.
@@ -669,11 +701,11 @@ def fetch_exchange_rate(
     require_currency_available(from_currency, quote_day)
     require_currency_available(to_currency, quote_day)
     quote_date = None if quote_day is None else quote_day.isoformat()
-    if quote_date is None or quote_day >= date.today():
-        return request_exchange_rate(from_currency, to_currency, quote_date, api_url)
-    return cached_historical_exchange_rate(
-        from_currency, to_currency, quote_date, api_url
-    )
+    if quote_day is not None and is_final_rate_date(quote_day):
+        return cached_historical_exchange_rate(
+            from_currency, to_currency, quote_date, api_url
+        )
+    return request_exchange_rate(from_currency, to_currency, quote_date, api_url)
 
 
 @pf.register_dataframe_method
@@ -701,8 +733,9 @@ def convert_currency(
     ``quote`` and ``rate`` fields. Currency codes and the date are sent
     to that host.
 
-    Latest rates and today's date are requested on every call. An
-    earlier historical date is cached for the life of the process.
+    The latest rate and dates less than seven days old are requested on
+    every call. Rates for older dates are cached, because they can no
+    longer change.
     ``HRK`` was replaced by EUR on 2023-01-01, ``RUB`` stopped on
     2022-03-02, and ``BGN`` was replaced by EUR on 2026-01-01. Those
     codes still convert on earlier dates.

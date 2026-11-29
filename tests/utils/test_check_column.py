@@ -57,3 +57,16 @@ def test_check_column_absent_column_excludes(dataframe):
     """
     with pytest.raises(ValueError):
         check_column(dataframe, ["a"], present=False)
+
+
+@pytest.mark.utils
+def test_check_column_iterator_raises(dataframe):
+    """
+    check_column should raise TypeError for single-use iterators
+    such as generators and map objects so they are not silently exhausted.
+    """
+    with pytest.raises(TypeError):
+        check_column(dataframe, (col for col in ["a"]))
+
+    with pytest.raises(TypeError):
+        check_column(dataframe, map(str, ["a"]))

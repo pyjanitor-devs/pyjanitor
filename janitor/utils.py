@@ -7,6 +7,7 @@ import inspect
 import os
 import socket
 import sys
+from collections.abc import Iterator
 from functools import singledispatch, wraps
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Union
@@ -395,7 +396,7 @@ def check_column(
 
     Examples:
         ```python
-        check(df, ["a", "b"], present=True)
+        check_column(df, ["a", "b"], present=True)
         ```
 
     This will check whether columns `'a'` and `'b'` are present in
@@ -413,8 +414,17 @@ def check_column(
             are in `df.columns`.
 
     Raises:
+        TypeError: If `column_names` is a single-use iterator (such as a
+            generator or `map` object).
         ValueError: If data is not the expected type.
     """
+    if isinstance(column_names, Iterator):
+        raise TypeError(
+            "`column_names` cannot be an Iterator (such as a generator or "
+            "map object) because checking columns would exhaust it. "
+            "Convert it to a list or tuple first."
+        )
+
     if isinstance(column_names, str) or not isinstance(column_names, Iterable):
         column_names = [column_names]
 

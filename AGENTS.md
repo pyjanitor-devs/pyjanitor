@@ -1033,6 +1033,21 @@ not a convention to copy.
 **Recommendation**: Commit with the configured git author only, and add no
 `Co-authored-by` trailer for the agent.
 
+### [2026-11-29] Never run uv inside this repository
+
+**Context**: `uv run` with a script path that did not exist, run from
+the repository root.
+**Learning**: `uv run` then fell back to project mode. It created a
+`.venv` and a `pyjanitor.egg-info/`, and it rewrote `uv.lock` without a
+warning. An outdated local `uv` writes an older lock format than the
+committed lock. A current `uv` would change the content too, because on
+this date `uv.lock` lagged `pyproject.toml`: it held version 0.32.56 and
+`janitor-rs` 0.6.5.
+**Recommendation**: Run Python through `pixi run`, and run `uv run` only
+from outside the repository, with a path that exists. After any `uv`
+command, look for `.venv`, `pyjanitor.egg-info/` and a changed `uv.lock`
+with `git status --short --ignored`, and restore them.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

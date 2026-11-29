@@ -949,7 +949,8 @@ parse the v2 list, and honor `JANITOR_CURRENCY_API_URL` only when it is
 an absolute http or https URL. Send currency codes as `base` and
 `quotes`. Cache only dates that are at least seven days old. HRK, RUB, and
 BGN stay valid until the ECB stopped publishing them. List the dataframe
-methods in `__all__` and leave the rate helpers out of that list.
+methods in `__all__` and leave the rate helpers out of that list. The
+Finance API page needs `filters: "public"` for that list to matter.
 
 ### [2026-11-06] DataFrame.assign requires string column labels
 
@@ -989,6 +990,20 @@ released version, and the rebase reported success.
 a neighbouring entry. After a rebase, check that each PR bullet is still
 under that heading before pushing. CI's `scripts/validate_changelog.py`
 catches the problem, but only after the push.
+
+### [2026-11-28] `__all__` does not hide helpers from an API page
+
+**Context**: Building the docs for PR #1845. The Finance page listed all
+ten rate helpers although `janitor.finance.__all__` names only the methods.
+**Learning**: Each API page sets `filters: ["!^_"]`. A list replaces
+mkdocstrings' default `"public"` filter, and with it the `__all__`
+convention, so every documented function without an underscore is
+rendered. Leaving helpers out of `__all__` then changes nothing on the
+page.
+**Recommendation**: When a module defines `__all__`, give its API page
+`filters: "public"` as a scalar, not a list item, so `__all__` alone
+decides what is documented. Build with `pixi run -e docs build-docs` and
+check `site/api/<module>/index.html` to confirm.
 
 ## Version History
 

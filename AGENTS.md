@@ -1022,6 +1022,17 @@ you vendor. Before committing, confirm that the `trailing-whitespace`,
 `end-of-file-fixer` and `check-yaml` hooks pass on the copied files,
 because those hooks rewrite files in place.
 
+### [2026-11-29] Commit in the maintainer's name only
+
+**Context**: Agent commits on a PR branch carried a `Co-authored-by`
+trailer for the agent, copied from the trailers that other tools left on
+`dev`.
+**Learning**: The maintainer does not want that trailer. The Claude,
+Cursor and Copilot trailers on `dev` come from other tools, and they are
+not a convention to copy.
+**Recommendation**: Commit with the configured git author only, and add no
+`Co-authored-by` trailer for the agent.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

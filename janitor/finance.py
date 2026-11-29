@@ -19,11 +19,13 @@ __all__ = [
     "FRANKFURTER_API_URL",
     "convert_currency",
     "convert_stock",
-    "currency_set",
     "get_symbol",
     "inflate_currency",
 ]
 
+# ECB reference-rate codes, including the retired BGN, HRK and RUB. Kept for
+# reference only: convert_currency does not validate against it, because a
+# code's availability depends on the requested date.
 currency_set = {
     "AUD",
     "BGN",
@@ -329,14 +331,6 @@ wb_country_dict = {
 }
 
 
-def _check_currency(currency: str):
-    """Check that currency is in supported set."""
-    if currency not in currency_set:
-        raise ValueError(
-            f"currency {currency} not in supported currency set, {currency_set}"
-        )
-
-
 def _check_wb_country(country: str):
     """Check that world bank country is in supported set."""
     if (country not in wb_country_dict.keys()) & (
@@ -445,8 +439,9 @@ def request_exchange_rate(
 
     Raises:
         ValueError: If the service returns HTTP 422, the body is not a
-            list of rate objects, or the requested rate is missing or
-            not a positive finite number.
+            list of rate objects, the row for the requested quote has
+            another base, or the requested rate is missing or not a
+            positive finite number.
         ConnectionError: If the request times out, cannot connect, the
             server does not return HTTP 200 or 422, or the body is not JSON.
     """
@@ -475,9 +470,9 @@ def request_exchange_rate(
         raise ValueError(f"Exchange rate request was rejected: {detail}.")
     if result.status_code != 200:
         raise ConnectionError(
-            "Exchange Rate API failed to receive a 200 "
-            "response from the server. "
-            "Please try again later."
+            "Exchange rate request to "
+            f"{urlparse(api_url).netloc} returned HTTP {result.status_code} "
+            "instead of 200. Please try again later."
         )
 
     try:
@@ -499,6 +494,13 @@ def request_exchange_rate(
             published = str(row["date"])
         if row.get("quote") != to_currency:
             continue
+        # JANITOR_CURRENCY_API_URL can point at any compatible service, so
+        # check that the matching row is for the requested base.
+        base = row.get("base")
+        if base is not None and base != from_currency:
+            raise ValueError(
+                f"Exchange rate response has base {base!r}, not {from_currency}."
+            )
         return positive_exchange_rate(row.get("rate"))
 
     raise ValueError(
@@ -536,9 +538,14 @@ def is_currency_code(value: object) -> bool:
         value: Candidate currency code.
 
     Returns:
-        True when ``value`` is three letters.
+        True when ``value`` is three ASCII letters.
     """
-    return isinstance(value, str) and len(value) == 3 and value.isalpha()
+    return (
+        isinstance(value, str)
+        and len(value) == 3
+        and value.isascii()
+        and value.isalpha()
+    )
 
 
 def currency_code(currency: object) -> str:
@@ -551,7 +558,7 @@ def currency_code(currency: object) -> str:
         The upper-case code.
 
     Raises:
-        ValueError: If ``currency`` is not three letters.
+        ValueError: If ``currency`` is not three ASCII letters.
     """
     if not is_currency_code(currency):
         raise ValueError(
@@ -686,7 +693,7 @@ def fetch_exchange_rate(
     Raises:
         TypeError: If ``historical_date`` is not a ``date`` or
             ``datetime``.
-        ValueError: If a currency code is not three letters, the date
+        ValueError: If a currency code is not three ASCII letters, the date
             is before 1999-01-04 or ``NaT``, the currency is no longer
             published on that date, or the response has no usable rate.
         ConnectionError: If the request times out, cannot connect, the
@@ -740,8 +747,10 @@ def convert_currency(
     2022-03-02, and ``BGN`` was replaced by EUR on 2026-01-01. Those
     codes still convert on earlier dates.
 
-    The returned DataFrame is a copy. The input is left unchanged.
-    Converting a currency to itself keeps the column's dtype.
+    ``column_name`` must select exactly one column. The returned
+    DataFrame is a copy, and the input is left unchanged. Converting a
+    currency to itself keeps the column's dtype. Fetching rates needs
+    the ``requests`` package, which pyjanitor does not install by itself.
 
     Args:
         df: A pandas DataFrame.
@@ -769,11 +778,12 @@ def convert_currency(
             ``datetime``, including when an old positional call puts
             ``api_key`` first and a currency code lands in the date
             position.
-        ValueError: If a currency code is not three letters, the date
-            is before 1999-01-04 or ``NaT``, the currency is no longer
-            published on that date, the service returns HTTP 422, the
-            response has no usable rate, or
-            ``JANITOR_CURRENCY_API_URL`` is not an http(s) URL.
+        ValueError: If ``column_name`` selects more than one column, a
+            currency code is not three ASCII letters, the date is before
+            1999-01-04 or ``NaT``, the currency is no longer published on
+            that date, the service returns HTTP 422, the response has no
+            usable rate, or ``JANITOR_CURRENCY_API_URL`` is not an http(s)
+            URL.
         ConnectionError: If the request times out, cannot connect, the
             rates endpoint does not return HTTP 200 or 422, or the body
             is not JSON.
@@ -814,13 +824,21 @@ def convert_currency(
 
     if column_name not in df.columns:
         raise KeyError(f"column_name {column_name!r} is not in the DataFrame.")
+    values = df[column_name]
+    if not isinstance(values, pd.Series):
+        # A repeated label, or a first-level key of MultiIndex columns,
+        # selects more than one column.
+        raise ValueError(
+            f"column_name {column_name!r} selects {values.shape[1]} columns. "
+            "convert_currency needs exactly one column."
+        )
     from_currency = currency_code(from_currency)
     to_currency = currency_code(to_currency)
     # Validate the date before the same-currency shortcut. NaT, a
     # non-date, and a pre-1999 date fail for USD to USD as well.
     exchange_rate_day(historical_date)
     if from_currency == to_currency:
-        converted = df[column_name]
+        converted = values
     else:
         rate = fetch_exchange_rate(
             from_currency,
@@ -828,11 +846,13 @@ def convert_currency(
             historical_date,
             currency_api_url(),
         )
-        converted = df[column_name] * rate
+        converted = values * rate
     new_column_name = column_name
     if make_new_column:
         new_column_name = f"{column_name}_{to_currency}"
-    result = df.copy()
+    # pandas 3 copy-on-write keeps the input unchanged, and the columns
+    # this method does not touch stay shared instead of being copied.
+    result = df.copy(deep=False)
     result[new_column_name] = converted
     return result
 

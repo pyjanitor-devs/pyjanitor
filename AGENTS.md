@@ -1005,6 +1005,23 @@ page.
 decides what is documented. Build with `pixi run -e docs build-docs` and
 check `site/api/<module>/index.html` to confirm.
 
+### [2026-11-29] Capture markdownlint stderr and keep vendored skills verbatim
+
+**Context**: Installing a third-party skill under `.agents/skills/`.
+**Learning**: `markdownlint` prints findings to stderr, so a count like
+`markdownlint f.md 2>/dev/null | grep -c error` is always 0. An unknown
+flag makes it print its help text instead of linting. The default rules
+also fail on most existing docs, because no markdownlint config is
+tracked: on this date 73 of 89 tracked Markdown files had findings.
+**Recommendation**: Capture both streams with `2>&1` and compare the
+touched file before and after the edit, instead of requiring a zero
+exit. Copy a skill from a pinned upstream commit without edits, so it
+stays byte-identical, and name that commit in the PR. The upstream
+`LICENSE` sits outside the skill folders, so copy it into each folder
+you vendor. Before committing, confirm that the `trailing-whitespace`,
+`end-of-file-fixer` and `check-yaml` hooks pass on the copied files,
+because those hooks rewrite files in place.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

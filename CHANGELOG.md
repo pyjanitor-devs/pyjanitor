@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`.
+
 ## [v0.32.85] - 2026-12-04
 
 -   [ENH] Add `flag_outliers` to flag numeric outliers. The default threshold is 1.5 for the IQR method and 3 for the Z-score method. Missing values are ignored when computing the cutoff and are never flagged. - PR #1835 @Psycoder0611

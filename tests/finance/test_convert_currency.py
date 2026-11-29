@@ -179,7 +179,8 @@ def test_missing_rate(dataframe, monkeypatch):
 
 @pytest.mark.finance
 def test_server_error(dataframe, monkeypatch):
-    """Test a non-200 response raises ConnectionError."""
+    """Test a non-200 response raises ConnectionError naming host and status."""
+    monkeypatch.setenv("JANITOR_CURRENCY_API_URL", "https://example.test/rates")
     _clear_rate_cache()
     monkeypatch.setattr(
         finance.requests,
@@ -189,7 +190,7 @@ def test_server_error(dataframe, monkeypatch):
             status_code=503,
         ),
     )
-    with pytest.raises(ConnectionError):
+    with pytest.raises(ConnectionError, match=r"example\.test returned HTTP 503"):
         dataframe.convert_currency("a", "USD", "EUR")
     _clear_rate_cache()
 
@@ -494,10 +495,12 @@ def test_request_timeout(dataframe, monkeypatch):
 
 @pytest.mark.finance
 def test_public_api_lists_methods_not_helpers():
-    """Test helper functions stay importable and out of the public list."""
+    """Test the public list names methods, not helpers or currency_set."""
     assert "convert_currency" in finance.__all__
     assert "fetch_exchange_rate" not in finance.__all__
     assert "request_exchange_rate" not in finance.__all__
+    # Informational only: a code's availability depends on the date.
+    assert "currency_set" not in finance.__all__
     assert callable(finance.fetch_exchange_rate)
 
 
@@ -514,6 +517,58 @@ def test_integer_column_labels(fake_api):
     assert list(same.columns) == [0]
     assert same[0].dtype == df[0].dtype
     pd.testing.assert_series_equal(df[0], original)
+
+
+@pytest.mark.finance
+@pytest.mark.parametrize("make_new_column", [False, True])
+@pytest.mark.parametrize(("source", "target"), [("USD", "EUR"), ("USD", "USD")])
+def test_repeated_column_label_raises(fake_api, make_new_column, source, target):
+    """Test a label that selects several columns raises before any request."""
+    df = pd.DataFrame([[1.0, 2.0, 3.0]], columns=["p", "p", "q"])
+    with pytest.raises(ValueError, match="column_name 'p' selects 2 columns"):
+        df.convert_currency("p", source, target, make_new_column=make_new_column)
+    assert fake_api == []
+
+
+@pytest.mark.finance
+def test_partial_multiindex_key_raises(fake_api):
+    """Test a first-level MultiIndex key that spans columns raises ValueError."""
+    labels = [("a", "x"), ("a", "y"), ("b", "x")]
+    df = pd.DataFrame([[1.0, 2.0, 3.0]], columns=pd.MultiIndex.from_tuples(labels))
+    with pytest.raises(ValueError, match="selects 2 columns"):
+        df.convert_currency("a", "USD", "EUR")
+    assert fake_api == []
+    # A full tuple key selects one column and converts.
+    converted = df.convert_currency(("a", "x"), "USD", "EUR", make_new_column=True)
+    assert list(converted.columns[:3]) == labels
+    assert converted.shape[1] == 4
+    pd.testing.assert_series_equal(
+        converted.iloc[:, 3], df[("a", "x")] * 0.5, check_names=False
+    )
+
+
+@pytest.mark.finance
+def test_result_shares_no_writable_data_with_input(dataframe, fake_api):
+    """Test editing the returned frame never changes the input frame."""
+    original = dataframe.copy()
+    converted = dataframe.convert_currency("a", "USD", "EUR", make_new_column=True)
+    converted["a"] = -1
+    converted["a_EUR"] = -2
+    converted.loc[0, "Bell__Chart"] = -3.0
+    converted["decorated-elephant"] = 0
+    same = dataframe.convert_currency("a", "USD", "USD", make_new_column=True)
+    same["a_USD"] = 0
+    same.loc[1, "a"] = -5
+    pd.testing.assert_frame_equal(dataframe, original)
+
+
+@pytest.mark.finance
+@pytest.mark.parametrize("currency", ["ÜSD", "éur"])
+def test_non_ascii_currency_code_rejected(dataframe, fake_api, currency):
+    """Test non-ASCII letters are rejected before any request."""
+    with pytest.raises(ValueError, match="three-letter ISO currency code"):
+        dataframe.convert_currency("a", currency, "EUR")
+    assert fake_api == []
 
 
 @pytest.mark.finance
@@ -600,6 +655,30 @@ def test_missing_quote_among_other_rows(dataframe, monkeypatch):
 
 
 @pytest.mark.finance
+@pytest.mark.finance
+@pytest.mark.parametrize("base", ["GBP", "usd", ""])
+def test_response_base_must_match_request(dataframe, rate_api, base):
+    """Test a row for the requested quote with another base is rejected."""
+    rate_api(
+        lambda params, call: [
+            {"date": "2026-11-20", "base": base, "quote": "EUR", "rate": 0.5}
+        ]
+    )
+    with pytest.raises(ValueError, match="Exchange rate response has base"):
+        dataframe.convert_currency("a", "USD", "EUR")
+
+
+@pytest.mark.finance
+def test_response_without_base_is_accepted(dataframe, rate_api):
+    """Test a row that omits base is used."""
+    calls = rate_api(
+        lambda params, call: [{"date": "2026-11-20", "quote": "EUR", "rate": 0.5}]
+    )
+    converted = dataframe.convert_currency("a", "USD", "EUR")
+    pd.testing.assert_series_equal(converted["a"], dataframe["a"] * 0.5)
+    assert calls == [{"base": "USD", "quotes": "EUR"}]
+
+
 def test_non_object_rate_row_rejected(dataframe, monkeypatch):
     """Test a list row that is not an object raises ValueError."""
     _clear_rate_cache()

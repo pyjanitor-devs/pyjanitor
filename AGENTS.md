@@ -120,6 +120,7 @@ pixi run <command>
 | `engineering` | Engineering module development | unyt |
 | `spark` | PySpark development | pyspark |
 | `py311`/`py312`/`py313` | Python version testing | Specific Python versions |
+| `py313-polars2` | Polars 2.x test coverage | Python 3.13, Polars 2.x, pytest |
 
 To run commands in a specific environment:
 
@@ -907,6 +908,17 @@ includes nullable `Int64` and `Float64` columns and excludes booleans.
 assign with `DataFrame.isetitem`. Pair `adorn_ns` counts with
 `adorn_count_pairs`.
 
+### [2026-11-04] A Polars 2 environment cannot include the `tests` feature
+
+**Context**: Adding the `py313-polars2` environment for issue #1818.
+**Learning**: The `tests` feature pins `polars>=1.37.1,<2`, and Pixi unions
+the requirements of every feature in an environment. An environment that
+includes `tests` therefore cannot also request Polars 2.
+**Recommendation**: Give the Polars 2 environment `no-default-feature = true`
+with `features = ["py313"]`, and declare Polars 2, pandas 3, pyarrow and pytest
+on the environment itself. Leave `py311`, `py312` and `py313` on the locked
+Polars 1.41.1 line.
+
 ### [2026-11-11] Preserve CDF dtype promotion and Series metadata
 
 **Context**: Revising PR #1842 for issue #1468 after maintainer review.
@@ -1004,6 +1016,25 @@ page.
 `filters: "public"` as a scalar, not a list item, so `__all__` alone
 decides what is documented. Build with `pixi run -e docs build-docs` and
 check `site/api/<module>/index.html` to confirm.
+
+### [2026-11-30] Resolve PR conflicts by rebasing, not by merging `dev` in
+
+**Context**: A review comment on PR #1839 asked for a conflict resolution
+that keeps a later rebase possible.
+**Learning**: `dev` had gained a `## [v0.32.82]` section in the same lines as
+the PR's bullets, so only `CHANGELOG.md` conflicted. A merge of `dev` into
+the branch hides the conflict from GitHub. The PR's own commit still
+conflicts with `dev`, so a later rebase hits the same conflict again. A
+rebase onto `origin/dev` fixes the commit itself, and `AGENTS.md` and
+`pyproject.toml` merged without conflicts. The release changes only
+`[project] version`. `pixi.lock` does not record that version, so
+`pixi run --locked` still passes.
+**Recommendation**: Run `git rebase origin/dev` and resolve conflicts inside
+the rebase. Keep PR bullets directly under `## [Unreleased]`, ahead of any
+released section. Before pushing, run
+`pixi run python scripts/validate_changelog.py --base HEAD^1 --head HEAD`.
+Push with `git push --force-with-lease=<branch>:<old tip>`. Then confirm
+that `gh pr view <number> --json mergeable` reports `MERGEABLE`.
 
 ## Version History
 

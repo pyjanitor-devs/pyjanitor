@@ -935,6 +935,76 @@ the group key has to be moved into columns with `reset_index` before the merge.
 `None` check in the Series/Index validator, and cover a one-column
 `explicit=False` fill plus integer labels (scalar and list form).
 
+### [2026-10-31] Frankfurter v2 uses base and quotes
+
+**Context**: Re-enabling `convert_currency` against Frankfurter.
+**Learning**: `api.frankfurter.app` redirects to `api.frankfurter.dev`.
+On v2, `base` and `quotes` select currencies, while `from` and `to` are
+date bounds. Official ECB reference rates are served by
+`/v2/providers/ecb/rates` as a list of `{date, base, quote, rate}`
+objects. Dates before 1999-01-04 return an empty list with HTTP 200.
+A weekend or TARGET holiday returns the previous published observation.
+**Recommendation**: Keep `FRANKFURTER_API_URL` on the ECB provider route,
+parse the v2 list, and honor `JANITOR_CURRENCY_API_URL` only when it is
+an absolute http or https URL. Send currency codes as `base` and
+`quotes`. Cache only dates that are at least seven days old. HRK, RUB, and
+BGN stay valid until the ECB stopped publishing them. List the dataframe
+methods in `__all__` and leave the rate helpers out of that list. The
+Finance API page needs `filters: "public"` for that list to matter.
+
+### [2026-11-06] DataFrame.assign requires string column labels
+
+**Context**: `convert_currency` wrote its result with
+`df.assign(**{name: values})`.
+**Learning**: Keyword assignment requires string keys. Integer labels and
+tuple labels from a `MultiIndex` raise `TypeError: keywords must be strings`.
+A repeated label or a first-level `MultiIndex` key makes `df[label]` return
+a DataFrame. Assigning that to one column name then fails, or overwrites
+every column that shares the label.
+**Recommendation**: Copy the frame and assign with `out[label] = values`.
+Check that `df[label]` is a `Series` first.
+
+### [2026-11-28] Cache a rate only after it can no longer change
+
+**Context**: Review of PR #1845. `fetch_exchange_rate` cached every date
+before the local calendar date.
+**Learning**: The ECB publishes at about 16:00 CET. On a machine whose
+calendar is ahead of the ECB's, "yesterday" can still be unpublished, and
+Frankfurter then returns the older observation. Cached, that stale rate
+served for the life of the process. Comparing the returned row's date with
+the requested date does not help on weekends and holidays, which never
+match.
+**Recommendation**: Cache a rate date only once it is at least
+`RATE_CACHE_LAG_DAYS` (seven) days old. Test with a stub that answers a
+recent date with an older observation first and the real rate second; the
+second call must request again.
+
+### [2026-11-28] A rebase can file changelog entries under a released version
+
+**Context**: Rebasing PR #1845 onto `dev`. Release automation had moved the
+`[Unreleased]` entries beside its bullets into `## [v0.32.76]`.
+**Learning**: Git merged the two sides without a conflict and kept the PR
+bullets after their neighbouring entry. The bullets then sat under a
+released version, and the rebase reported success.
+**Recommendation**: Add bullets directly under `## [Unreleased]`, not after
+a neighbouring entry. After a rebase, check that each PR bullet is still
+under that heading before pushing. CI's `scripts/validate_changelog.py`
+catches the problem, but only after the push.
+
+### [2026-11-28] `__all__` does not hide helpers from an API page
+
+**Context**: Building the docs for PR #1845. The Finance page listed all
+ten rate helpers although `janitor.finance.__all__` names only the methods.
+**Learning**: Each API page sets `filters: ["!^_"]`. A list replaces
+mkdocstrings' default `"public"` filter, and with it the `__all__`
+convention, so every documented function without an underscore is
+rendered. Leaving helpers out of `__all__` then changes nothing on the
+page.
+**Recommendation**: When a module defines `__all__`, give its API page
+`filters: "public"` as a scalar, not a list item, so `__all__` alone
+decides what is documented. Build with `pixi run -e docs build-docs` and
+check `site/api/<module>/index.html` to confirm.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

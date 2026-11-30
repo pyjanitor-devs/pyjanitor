@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `deconcatenate_column` splits a string column whose first value is missing, instead of leaving it unsplit or raising a shape error. Passing the wrong number of `new_column_names` raises the documented `JanitorError` instead of a `TypeError`. - PR #1880 @tushar-mahalya
+
 ## [v0.32.82] - 2026-11-29
 
 -   [ENH] Re-enable `convert_currency` with keyless ECB reference rates from Frankfurter. `from_currency` is sent as the base, a new column is named from the source column, and an absolute http(s) `JANITOR_CURRENCY_API_URL` can replace the endpoint. The latest rate and dates less than seven days old are requested every time; older dates are cached. A `column_name` that selects more than one column raises `ValueError`. HRK, RUB, and BGN still convert on dates the ECB published them, and raise `ValueError` after they stopped. Based on work by @cahthuranag (#1836). - Issue #829 - PR #1845 @ericmjl

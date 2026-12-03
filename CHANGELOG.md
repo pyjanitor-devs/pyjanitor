@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
+
 ## [v0.32.83] - 2026-12-03
 
 -   [BUG] Materialize generator column names in check_column - PR #1717 @cpruijsen

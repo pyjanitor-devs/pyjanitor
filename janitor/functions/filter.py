@@ -89,10 +89,10 @@ def filter_string(
         `search_string` (a regex by default) and `case`:
 
         >>> df = pd.DataFrame({"a": range(3, 6), "b": ["bear", "peeL", "sail"]})
-        >>> df[df["b"].str.contains("ee")]
+        >>> df.loc[pd.col("b").str.contains("ee")]
            a     b
         1  4  peeL
-        >>> df[df["b"].str.contains("L", case=False)]
+        >>> df.loc[pd.col("b").str.contains("L", case=False)]
            a     b
         1  4  peeL
         2  5  sail
@@ -100,7 +100,7 @@ def filter_string(
         `flags` are the `re` flags:
 
         >>> import re
-        >>> df[df["b"].str.contains("l", flags=re.IGNORECASE)]
+        >>> df.loc[pd.col("b").str.contains("l", flags=re.IGNORECASE)]
            a     b
         1  4  peeL
         2  5  sail
@@ -109,7 +109,7 @@ def filter_string(
         is `~` on the mask:
 
         >>> names = pd.DataFrame({"Name": ["JoseChen", "Brian.Salvi"]})
-        >>> names[~names["Name"].str.contains(".", regex=False)]
+        >>> names.loc[~pd.col("Name").str.contains(".", regex=False)]
                Name
         0  JoseChen
 
@@ -117,10 +117,10 @@ def filter_string(
         rows are kept:
 
         >>> missing = pd.DataFrame({"b": ["bear", None, "peel"]})
-        >>> missing[missing["b"].str.contains("ee", na=False)]
+        >>> missing.loc[pd.col("b").str.contains("ee", na=False)]
               b
         2  peel
-        >>> missing[missing["b"].str.contains("ee", na=True)]
+        >>> missing.loc[pd.col("b").str.contains("ee", na=True)]
               b
         1   NaN
         2  peel

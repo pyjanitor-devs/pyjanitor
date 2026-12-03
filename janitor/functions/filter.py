@@ -44,7 +44,7 @@ def filter_string(
     It is meant to be the method-chaining equivalent of the following:
 
     ```python
-    df = df[df[column_name].str.contains(search_string)]]
+    df = df.loc[pd.col(column_name).str.contains(search_string)]
     ```
 
     This method does not mutate the original DataFrame.

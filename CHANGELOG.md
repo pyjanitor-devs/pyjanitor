@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - PR #XXXX @samukweku
+-   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - PR #1890 @samukweku
 
 ## [v0.32.83] - 2026-12-03
 

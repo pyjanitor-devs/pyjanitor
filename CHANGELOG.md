@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.83] - 2026-12-03
+
 -   [BUG] Materialize generator column names in check_column - PR #1717 @cpruijsen
 
 ## [v0.32.82] - 2026-11-29
@@ -773,7 +775,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...HEAD
+
+[v0.32.83]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...v0.32.83
 
 [v0.32.82]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.81...v0.32.82
 

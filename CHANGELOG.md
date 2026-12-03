@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - PR #XXXX @samukweku
+
 ## [v0.32.83] - 2026-12-03
 
 -   [BUG] Materialize generator column names in check_column - PR #1717 @cpruijsen

@@ -251,7 +251,7 @@ def filter_date(
         `start_date` / `end_date` (both bounds are inclusive):
 
         >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     lambda d: d["dt"].between("2021-12-01", "2022-01-05")
+        ...     pd.col("dt").between("2021-12-01", "2022-01-05")
         ... ]
            a         dt
         1  6 2021-12-15
@@ -259,9 +259,7 @@ def filter_date(
 
         Only `start_date`, or only `end_date`:
 
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     lambda d: d["dt"] >= "2022-01-01"
-        ... ]
+        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt") >= "2022-01-01"]
            a         dt
         2  7 2022-01-03
         3  8 2022-01-09
@@ -269,13 +267,11 @@ def filter_date(
         `years`, `months` and `days` (conditions are combined with AND):
 
         >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     lambda d: d["dt"].dt.year.isin([2021]) & d["dt"].dt.month.isin([12])
+        ...     pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])
         ... ]
            a         dt
         1  6 2021-12-15
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     lambda d: d["dt"].dt.day.isin([3, 9])
-        ... ]
+        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt").dt.day.isin([3, 9])]
            a         dt
         2  7 2022-01-03
         3  8 2022-01-09
@@ -285,7 +281,7 @@ def filter_date(
 
         >>> df2 = pd.DataFrame({"dt": ["12/11/2021", "15/12/2021", "03/01/2022"]})
         >>> df2.assign(dt=pd.to_datetime(df2["dt"], dayfirst=True)).loc[
-        ...     lambda d: d["dt"].between("2021-12-01", "2022-01-05")
+        ...     pd.col("dt").between("2021-12-01", "2022-01-05")
         ... ]
                   dt
         1 2021-12-15
@@ -295,7 +291,7 @@ def filter_date(
         bounds yourself with `pd.to_datetime(..., format=...)`:
 
         >>> start = pd.to_datetime("01/12/2021", format="%d/%m/%Y")
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[lambda d: d["dt"] >= start]
+        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt") >= start]
            a         dt
         1  6 2021-12-15
         2  7 2022-01-03

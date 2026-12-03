@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.84] - 2026-12-03
+
 -   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
 
 ## [v0.32.83] - 2026-12-03
@@ -777,7 +779,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...HEAD
+
+[v0.32.84]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...v0.32.84
 
 [v0.32.83]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...v0.32.83
 

@@ -187,7 +187,7 @@ def _currency_column_to_numeric(
         "9",
         "0",
     }
-    if not x:
+    if pd.isna(x) or not x:
         return "ORIGINAL_NA"
 
     if cast_non_numeric:

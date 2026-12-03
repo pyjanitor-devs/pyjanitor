@@ -185,6 +185,46 @@ def test_empty_input():
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize("na_value", [np.nan, pd.NA, None])
+def test_na_input(na_value):
+    """Checks missing values are treated as ORIGINAL_NA."""
+    assert _currency_column_to_numeric(na_value) == "ORIGINAL_NA"
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("na_value", [np.nan, pd.NA])
+def test_default_cleaning_style_with_na_values(na_value):
+    """Checks that NaN and pd.NA are preserved as NaN in default cleaning."""
+    df = pd.DataFrame(
+        {
+            "amount": pd.Series(
+                ["", "1.23 dollars", na_value, "-1,000 yen"],
+                dtype=object,
+            )
+        }
+    )
+    result = df.currency_column_to_numeric("amount")
+    expected = pd.DataFrame({"amount": [np.nan, 1.23, np.nan, -1_000.0]})
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+def test_default_cleaning_style_with_mixed_na_and_currency_values():
+    """Checks mixed column with NaN, pd.NA, empty string, and valid currencies."""
+    df = pd.DataFrame(
+        {
+            "amount": pd.Series(
+                [np.nan, pd.NA, "", "1.23 dollars", "-1,000 yen"],
+                dtype=object,
+            )
+        }
+    )
+    result = df.currency_column_to_numeric("amount")
+    expected = pd.DataFrame({"amount": [np.nan, np.nan, np.nan, 1.23, -1_000.0]})
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
 def test_cast_non_numeric_true():
     """Checks behaviour of `cast_non_numeric` dict is correct."""
     assert _currency_column_to_numeric("foo", {"foo": 42}) == 42

@@ -246,32 +246,30 @@ def filter_date(
         1  6 2021-12-15
 
         The same filters in plain pandas, which is what to use going forward.
-        Cast the column once, then combine boolean masks.
+        Cast the column to datetime once, then combine boolean masks.
+
+        >>> df = df.assign(dt=pd.to_datetime(df["dt"]))
 
         `start_date` / `end_date` (both bounds are inclusive):
 
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     pd.col("dt").between("2021-12-01", "2022-01-05")
-        ... ]
+        >>> df.loc[pd.col("dt").between("2021-12-01", "2022-01-05")]
            a         dt
         1  6 2021-12-15
         2  7 2022-01-03
 
         Only `start_date`, or only `end_date`:
 
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt") >= "2022-01-01"]
+        >>> df.loc[pd.col("dt") >= "2022-01-01"]
            a         dt
         2  7 2022-01-03
         3  8 2022-01-09
 
         `years`, `months` and `days` (conditions are combined with AND):
 
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[
-        ...     pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])
-        ... ]
+        >>> df.loc[pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])]
            a         dt
         1  6 2021-12-15
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt").dt.day.isin([3, 9])]
+        >>> df.loc[pd.col("dt").dt.day.isin([3, 9])]
            a         dt
         2  7 2022-01-03
         3  8 2022-01-09
@@ -291,7 +289,7 @@ def filter_date(
         bounds yourself with `pd.to_datetime(..., format=...)`:
 
         >>> start = pd.to_datetime("01/12/2021", format="%d/%m/%Y")
-        >>> df.assign(dt=pd.to_datetime(df["dt"])).loc[pd.col("dt") >= start]
+        >>> df.loc[pd.col("dt") >= start]
            a         dt
         1  6 2021-12-15
         2  7 2022-01-03

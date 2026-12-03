@@ -93,3 +93,26 @@ def test_column_date_options(date_dataframe):
         column_date_options=column_date_options,
     )
     assert df.shape[0] == 13
+
+
+def test_filter_date_does_not_mutate_original_dataframe():
+    df = pd.DataFrame(
+        {"a": [1, 2], "dt": ["2021-11-12", "2021-12-15"]}
+    )
+
+    result = df.filter_date("dt", start_date="2021-12-01")
+
+    assert not pd.api.types.is_datetime64_any_dtype(df["dt"])
+    assert pd.api.types.is_datetime64_any_dtype(result["dt"])
+
+
+def test_filter_date_without_criteria():
+    df = pd.DataFrame(
+        {"a": [1, 2], "dt": ["2021-11-12", "2021-12-15"]}
+    )
+
+    result = df.filter_date("dt")
+
+    assert result.shape[0] == 2
+    assert pd.api.types.is_datetime64_any_dtype(result["dt"])
+    assert pd.api.types.is_datetime64_any_dtype(result["dt"])

@@ -1,3 +1,4 @@
+
 import datetime as dt
 import warnings
 from functools import reduce
@@ -264,9 +265,15 @@ def filter_date(
         """Taken from: https://stackoverflow.com/a/13616382."""
         return reduce(np.logical_and, conditions)
 
+    # Work on a copy so the original DataFrame is not modified.
+    df = df.copy()
+
     if column_date_options is None:
         column_date_options = {}
-    df[column_name] = pd.to_datetime(df[column_name], **column_date_options)
+
+    df[column_name] = pd.to_datetime(
+        df[column_name], **column_date_options
+    )
 
     _filter_list = []
 
@@ -292,6 +299,10 @@ def filter_date(
             f"Your start date of {start_date} is after your end date of "
             f"{end_date}. Is this intended?"
         )
+
+    # No filtering criteria means return all rows with converted dates.
+    if not _filter_list:
+        return df
 
     return df.loc[_date_filter_conditions(_filter_list), :]
 

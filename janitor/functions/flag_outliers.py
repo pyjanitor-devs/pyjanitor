@@ -46,17 +46,8 @@ def flag_outliers(
     some finite values still differ, those values are flagged. Statistics
     that are undefined, such as the sample standard deviation of fewer
     than two finite observations, flag nothing among the finite values.
-    Z-scores divide by the largest finite absolute value before the mean
-    and standard deviation, so a pair near the float64 limit does not
-    overflow the standard deviation. If that scaled mean is still not
-    finite, nothing is flagged.
-
-    Quartiles, the mean, and the standard deviation are computed in
-    float64. Integers above ``2**53`` can collapse to the same float, so
-    a column of nine ``2**60`` values plus one ``2**60 + 1`` has a zero
-    IQR and flags nothing. Boolean and complex columns are rejected.
-    ``threshold`` may be any real number, including a NumPy scalar.
-    Booleans are rejected.
+    Boolean and complex columns are rejected. ``threshold`` may be any
+    real number, including a NumPy scalar. Booleans are rejected.
 
     ``column_name`` is the input column. In ``flag_nulls``,
     ``column_name`` names the output flag; here that name is
@@ -120,6 +111,17 @@ def flag_outliers(
 
     Returns:
         A copy of ``df`` with a boolean outlier column appended.
+
+    Notes:
+        Z-scores divide by the largest finite absolute value before the
+        mean and standard deviation, so a pair near the float64 limit
+        does not overflow the standard deviation. If that scaled mean is
+        still not finite, nothing is flagged.
+
+        Quartiles, the mean, and the standard deviation are computed in
+        float64. Integers above ``2**53`` can collapse to the same float,
+        so a column of nine ``2**60`` values plus one ``2**60 + 1`` has a
+        zero IQR and flags nothing.
     """
     try:
         hash(column_name)

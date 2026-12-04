@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.85] - 2026-12-04
+
 -   [ENH] Add `flag_outliers` to flag numeric outliers. The default threshold is 1.5 for the IQR method and 3 for the Z-score method. Missing values are ignored when computing the cutoff and are never flagged. - PR #1835 @Psycoder0611
 
 ## [v0.32.84] - 2026-12-03
@@ -781,7 +783,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...HEAD
+
+[v0.32.85]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...v0.32.85
 
 [v0.32.84]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...v0.32.84
 

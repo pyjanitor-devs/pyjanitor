@@ -4,6 +4,7 @@
 
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
 -   [BUG] `filter_date` no longer mutates the original DataFrame (the column dtype conversion now happens on a copy), and no longer raises `TypeError` when called without any filter criteria. - Issue #1885, PR #1886 @Jefferyjia
+-   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - Issue #1045 - PR #1889 @samukweku
 
 ## [v0.32.85] - 2026-12-04
 
@@ -12,7 +13,6 @@
 ## [v0.32.84] - 2026-12-03
 
 -   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
--   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - Issue #1045 - PR #1889 @samukweku
 
 ## [v0.32.83] - 2026-12-03
 

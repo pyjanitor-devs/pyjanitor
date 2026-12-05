@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.86] - 2026-12-05
+
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
 -   [BUG] `filter_date` no longer mutates the original DataFrame (the column dtype conversion now happens on a copy), and no longer raises `TypeError` when called without any filter criteria. - Issue #1885, PR #1886 @Jefferyjia
 
@@ -786,7 +788,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...HEAD
+
+[v0.32.86]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...v0.32.86
 
 [v0.32.85]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...v0.32.85
 

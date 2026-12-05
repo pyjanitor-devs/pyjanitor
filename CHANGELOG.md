@@ -2,7 +2,17 @@
 
 ## [Unreleased]
 
+-   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
+-   [BUG] `filter_date` no longer mutates the original DataFrame (the column dtype conversion now happens on a copy), and no longer raises `TypeError` when called without any filter criteria. - Issue #1885, PR #1886 @Jefferyjia
 -   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - Issue #1045 - PR #1890 @samukweku
+
+## [v0.32.85] - 2026-12-04
+
+-   [ENH] Add `flag_outliers` to flag numeric outliers. The default threshold is 1.5 for the IQR method and 3 for the Z-score method. Missing values are ignored when computing the cutoff and are never flagged. - PR #1835 @Psycoder0611
+
+## [v0.32.84] - 2026-12-03
+
+-   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
 
 ## [v0.32.83] - 2026-12-03
 
@@ -777,7 +787,11 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...HEAD
+
+[v0.32.85]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...v0.32.85
+
+[v0.32.84]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...v0.32.84
 
 [v0.32.83]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...v0.32.83
 

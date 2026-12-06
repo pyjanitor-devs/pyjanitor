@@ -36,7 +36,7 @@ colorama==0.4.6
     # via
     #   interrogate
     #   mkdocs-material
-coverage[toml]==7.17.0
+coverage==7.17.0
     # via pytest-cov
 darglint==1.8.1
     # via -r .requirements/dev.in
@@ -46,7 +46,7 @@ execnet==2.1.2
     # via pytest-xdist
 executing==2.3.0
     # via stack-data
-filelock==4.2.4
+filelock==4.3.0
     # via
     #   python-discovery
     #   virtualenv
@@ -173,6 +173,8 @@ pathspec==1.1.1
     #   mkdocs
 pexpect==4.9.0
     # via ipython
+pip==26.3
+    # via pip-tools
 pip-tools==7.6.2
     # via -r .requirements/dev.in
 platformdirs==4.13.5
@@ -256,6 +258,8 @@ requests==2.34.2
     # via mkdocs-material
 scipy==1.17.1
     # via -r .requirements/base.in
+setuptools==84.2.1
+    # via pip-tools
 six==1.17.0
     # via python-dateutil
 sortedcontainers==2.4.0
@@ -290,7 +294,3 @@ wheel==0.48.0
     # via pip-tools
 xarray==2026.9.0
     # via pandas-flavor
-
-# The following packages are considered to be unsafe in a requirements file:
-# pip
-# setuptools

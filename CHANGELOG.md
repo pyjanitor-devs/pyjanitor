@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. @teeps-heisenberg
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
 
 ## [v0.32.86] - 2026-12-05
 

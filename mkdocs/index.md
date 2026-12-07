@@ -293,7 +293,7 @@ Secondly, we ask that you contribute a test case,
 to ensure that the function works as intended.
 Follow the [contribution] docs for further details.
 
-[contribution]: https://pyjanitor-devs.github.io/pyjanitor/contributing.html#unit-test-guidelines
+[contribution]: https://pyjanitor-devs.github.io/pyjanitor/devguide/#write-tests
 
 ### Feature requests
 

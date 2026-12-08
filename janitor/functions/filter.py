@@ -14,6 +14,12 @@ from janitor.utils import (
 
 
 @pf.register_dataframe_method
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.Series.str.contains` instead."
+    )
+)
 @deprecated_alias(column="column_name")
 def filter_string(
     df: pd.DataFrame,
@@ -25,13 +31,20 @@ def filter_string(
     na: Any = None,
     regex: bool = True,
 ) -> pd.DataFrame:
-    """Filter a string-based column according to whether it contains a substring.
+    """
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.Series.str.contains` instead. See the examples below.
+
+    Filter a string-based column according to whether it contains a substring.
 
     This is super sugary syntax that builds on top of `pandas.Series.str.contains`.
     It is meant to be the method-chaining equivalent of the following:
 
     ```python
-    df = df[df[column_name].str.contains(search_string)]]
+    df = df.loc[pd.col(column_name).str.contains(search_string)]
     ```
 
     This method does not mutate the original DataFrame.
@@ -69,6 +82,48 @@ def filter_string(
         ... )
                Name
         0  JoseChen
+
+        The same filters in plain pandas, which is what to use going forward.
+        Build a boolean mask with `Series.str.contains` and index with it.
+
+        `search_string` (a regex by default) and `case`:
+
+        >>> df = pd.DataFrame({"a": range(3, 6), "b": ["bear", "peeL", "sail"]})
+        >>> df.loc[pd.col("b").str.contains("ee")]
+           a     b
+        1  4  peeL
+        >>> df.loc[pd.col("b").str.contains("L", case=False)]
+           a     b
+        1  4  peeL
+        2  5  sail
+
+        `flags` are the `re` flags:
+
+        >>> import re
+        >>> df.loc[pd.col("b").str.contains("l", flags=re.IGNORECASE)]
+           a     b
+        1  4  peeL
+        2  5  sail
+
+        `regex=False` treats `search_string` as a literal, and `complement=True`
+        is `~` on the mask:
+
+        >>> names = pd.DataFrame({"Name": ["JoseChen", "Brian.Salvi"]})
+        >>> names.loc[~pd.col("Name").str.contains(".", regex=False)]
+               Name
+        0  JoseChen
+
+        `na` fills missing values in the mask, which decides whether those
+        rows are kept:
+
+        >>> missing = pd.DataFrame({"b": ["bear", None, "peel"]})
+        >>> missing.loc[pd.col("b").str.contains("ee", na=False)]
+              b
+        2  peel
+        >>> missing.loc[pd.col("b").str.contains("ee", na=True)]
+              b
+        1   NaN
+        2  peel
 
     Args:
         df: A pandas DataFrame.

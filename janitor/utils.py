@@ -185,6 +185,26 @@ def idempotent(func: Callable, df: pd.DataFrame, *args: Any, **kwargs: Any):
 
     That is, `func(func(df)) = func(df)` is not `True` for all `df`.
 
+    DataFrame and Series results are compared with
+    `pandas.testing.assert_frame_equal` and
+    `pandas.testing.assert_series_equal`. Values must match exactly, with
+    no tolerance for floats, and so must the dtypes. Missing values in the
+    same positions count as equal. The first result is copied before the
+    second call, so a function that modifies its input in place is still
+    checked. Any other result is compared with `==`.
+
+    Examples:
+        >>> import numpy as np
+        >>> import pandas as pd
+        >>> from janitor import clean_names
+        >>> from janitor.utils import idempotent
+        >>> df = pd.DataFrame({"Column One": [1.0, np.nan]})
+        >>> idempotent(clean_names, df)
+        >>> idempotent(lambda data: data + 1, df)
+        Traceback (most recent call last):
+        ...
+        ValueError: Supplied function is not idempotent for the given DataFrame.
+
     Args:
         func: A Python method.
         df: A pandas `DataFrame`.
@@ -195,10 +215,24 @@ def idempotent(func: Callable, df: pd.DataFrame, *args: Any, **kwargs: Any):
         ValueError: If `func` is found to not be idempotent for the given
             DataFrame (`df`).
     """
-    if not func(df, *args, **kwargs) == func(
-        func(df, *args, **kwargs), *args, **kwargs
-    ):
-        raise ValueError("Supplied function is not idempotent for the given DataFrame.")
+    once = func(df, *args, **kwargs)
+    message = "Supplied function is not idempotent for the given DataFrame."
+    if isinstance(once, pd.DataFrame):
+        assert_equal = pd.testing.assert_frame_equal
+    elif isinstance(once, pd.Series):
+        assert_equal = pd.testing.assert_series_equal
+    else:
+        if not once == func(once, *args, **kwargs):
+            raise ValueError(message)
+        return
+    # Copy before the second call, so that a function that modifies its
+    # input in place is not compared with itself.
+    expected = once.copy()
+    twice = func(once, *args, **kwargs)
+    try:
+        assert_equal(expected, twice, check_exact=True)
+    except AssertionError as error:
+        raise ValueError(message) from error
 
 
 def deprecated_kwargs(

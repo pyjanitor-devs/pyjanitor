@@ -97,3 +97,53 @@ def test_inplace(df):
     """Raise Key Error if inplace is True in sort_values_kwargs"""
     with pytest.raises(KeyError):
         df.groupby_topk("result", "age", 1, {"inplace": True})
+
+
+def test_groupby_topk_duplicate_index_labels():
+    """Duplicate index labels should not return extra rows."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": [3, 1, 2, 5]},
+        index=[0, 0, 1, 1],
+    )
+    expected = pd.DataFrame(
+        {"g": ["a", "b"], "v": [1, 2]},
+        index=[0, 1],
+    )
+    assert_frame_equal(df.groupby_topk("g", "v", k=1, ignore_index=False), expected)
+
+
+def test_groupby_topk_duplicate_index_labels_ignore_index():
+    """Duplicate index labels with ignore_index=True return one row per group."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": [3, 1, 2, 5]},
+        index=[0, 0, 1, 1],
+    )
+    expected = pd.DataFrame({"g": ["a", "b"], "v": [1, 2]})
+    assert_frame_equal(df.groupby_topk("g", "v", k=1), expected)
+
+
+def test_groupby_topk_multiindex():
+    """MultiIndex rows are selected positionally, preserving all levels."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": [3, 1, 2, 5]},
+        index=pd.MultiIndex.from_tuples(
+            [("x", 0), ("y", 0), ("x", 1), ("y", 1)]
+        ),
+    )
+    expected = pd.DataFrame(
+        {"g": ["a", "b"], "v": [1, 2]},
+        index=pd.MultiIndex.from_tuples([("y", 0), ("x", 1)]),
+    )
+    assert_frame_equal(df.groupby_topk("g", "v", k=1, ignore_index=False), expected)
+
+
+def test_groupby_topk_multiindex_ignore_index():
+    """MultiIndex with ignore_index=True drops index, still positional."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": [3, 1, 2, 5]},
+        index=pd.MultiIndex.from_tuples(
+            [("x", 0), ("y", 0), ("x", 1), ("y", 1)]
+        ),
+    )
+    expected = pd.DataFrame({"g": ["a", "b"], "v": [1, 2]})
+    assert_frame_equal(df.groupby_topk("g", "v", k=1), expected)

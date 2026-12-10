@@ -105,7 +105,11 @@ def groupby_topk(
             "Numbers of rows per group to be returned must be greater than 0."
         )
 
-    indices = df.groupby(by=by, dropna=dropna, sort=False, observed=True)
+    # Work on a temporary RangeIndex so selected rows are identified by
+    # position, not label. Label-based selection (``df.loc``) returns
+    # every row sharing a duplicate label and fails on a MultiIndex.
+    positioned = df.reset_index(drop=True)
+    indices = positioned.groupby(by=by, dropna=dropna, sort=False, observed=True)
     indices = indices[column]
 
     try:
@@ -116,7 +120,8 @@ def groupby_topk(
     except TypeError:
         indices = indices.apply(lambda d: d.sort_values(ascending=ascending).head(k))
 
-    indices = indices.index.get_level_values(-1)
+    positions = indices.index.get_level_values(-1)
+    result = df.iloc[positions]
     if ignore_index:
-        return df.loc[indices].reset_index(drop=True)
-    return df.loc[indices]
+        return result.reset_index(drop=True)
+    return result

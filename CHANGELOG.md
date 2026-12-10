@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `groupby_topk` selects rows positionally, so duplicate index labels no longer return extra rows and a MultiIndex index is preserved when `ignore_index=False` instead of raising `KeyError`. - Issue #1863
+
 ## [v0.32.86] - 2026-12-05
 
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl

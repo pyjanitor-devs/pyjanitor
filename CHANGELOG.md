@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [ENH] Add sparse conversion methods for xarray `DataArray`s. `tosparse` and `todense` convert the data to and from a `sparse.COO` array and keep dimensions, coordinates and attributes. `to_scipy_sparse`, `tocsc` and `tocsr` return a SciPy sparse array for a two-dimensional `DataArray`. They need the optional `sparse` package. - Issue #636 @robin11030o
+-   [ENH] Add sparse conversion methods for xarray `DataArray`s. `tosparse` and `todense` convert the data to and from a `sparse.COO` array and keep dimensions, coordinates and attributes. `to_scipy_sparse`, `tocsc` and `tocsr` return a SciPy sparse array for a two-dimensional `DataArray`. They need the optional `sparse` package. - Issue #636, PR #1899 @robin11030o
 
 ## [v0.32.86] - 2026-12-05
 

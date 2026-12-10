@@ -1048,6 +1048,19 @@ from outside the repository, with a path that exists. After any `uv`
 command, look for `.venv`, `pyjanitor.egg-info/` and a changed `uv.lock`
 with `git status --short --ignored`, and restore them.
 
+### [2026-12-10] SciPy sparse arrays cannot back an xarray DataArray
+
+**Context**: Issue #636, sparse conversion methods for `DataArray`.
+**Learning**: xarray accepts a `sparse.COO` array as `DataArray` data, but
+not a SciPy sparse array. `xr.apply_ufunc` with `COO.to_scipy_sparse`,
+`tocsc` or `tocsr` raises `ValueError` because the result comes back as a
+0-dimensional object array. `sparse` is optional: it is only in the `tests`
+Pixi feature, so `janitor.xarray` imports it inside the functions.
+**Recommendation**: Return SciPy sparse arrays on their own and keep
+`DataArray`-to-`DataArray` conversions for `sparse.COO`. Import `sparse`
+lazily and cover the missing-package path with
+`monkeypatch.setitem(sys.modules, "sparse", None)`.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

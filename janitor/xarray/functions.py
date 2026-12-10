@@ -148,3 +148,199 @@ def convert_datetime_to_number(
     times = da_or_ds.coords[dim].data / np.timedelta64(1, time_units)
 
     return da_or_ds.assign_coords({dim: times})
+
+
+def _import_sparse():
+    """Import the optional `sparse` package.
+
+    Raises:
+        ImportError: If `sparse` is not installed.
+
+    Returns:
+        The `sparse` module.
+    """
+    try:
+        import sparse
+    except ImportError as e:
+        raise ImportError(
+            "This function requires the `sparse` package. Install it with "
+            "`pip install sparse` or `conda install -c conda-forge sparse`."
+        ) from e
+    return sparse
+
+
+def _to_scipy_sparse(da: xr.DataArray, method: str):
+    """Convert a two-dimensional `DataArray` to a SciPy sparse array.
+
+    Args:
+        da: An XArray `DataArray`, backed by a dense or a `sparse.COO` array.
+        method: The `sparse.COO` method that does the conversion.
+
+    Raises:
+        ValueError: If `da` is not two-dimensional.
+
+    Returns:
+        The SciPy sparse array returned by `method`.
+    """
+    if da.ndim != 2:
+        raise ValueError(
+            f"`{method}` needs a two-dimensional DataArray, got {da.ndim} dimension(s)."
+        )
+    sparse = _import_sparse()
+    coo = da.data if isinstance(da.data, sparse.COO) else sparse.COO(da.data)
+    return getattr(coo, method)()
+
+
+@pf.register_xarray_dataarray_method
+def tosparse(da: xr.DataArray) -> xr.DataArray:
+    """Convert the data of a `DataArray` to a `sparse.COO` array.
+
+    Dimensions, coordinates, name and attributes are kept.
+    A `DataArray` that already holds a `sparse.COO` array is returned
+    unchanged.
+
+    Requires the [`sparse`](https://sparse.pydata.org) package.
+
+    Examples:
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> import janitor.xarray
+        >>> da = xr.DataArray(np.array([[0, 1], [2, 0]]), dims=["x", "y"])
+        >>> da.tosparse()
+        <xarray.DataArray (x: 2, y: 2)> Size: 48B
+        <COO: shape=(2, 2), dtype=int64, nnz=2, fill_value=0>
+        Dimensions without coordinates: x, y
+
+    Args:
+        da: The `DataArray` supplied by the method itself.
+
+    Returns:
+        A `DataArray` backed by a `sparse.COO` array.
+    """
+    sparse = _import_sparse()
+    if isinstance(da.data, sparse.COO):
+        return da
+    return xr.apply_ufunc(sparse.COO, da)
+
+
+@pf.register_xarray_dataarray_method
+def todense(da: xr.DataArray) -> xr.DataArray:
+    """Convert the data of a sparse `DataArray` to a NumPy array.
+
+    Dimensions, coordinates, name and attributes are kept.
+    A `DataArray` that does not hold a `sparse.COO` array is returned
+    unchanged.
+
+    Requires the [`sparse`](https://sparse.pydata.org) package.
+
+    Examples:
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> import janitor.xarray
+        >>> da = xr.DataArray(np.array([[0, 1], [2, 0]]), dims=["x", "y"])
+        >>> da.tosparse().todense()
+        <xarray.DataArray (x: 2, y: 2)> Size: 32B
+        array([[0, 1],
+               [2, 0]])
+        Dimensions without coordinates: x, y
+
+    Args:
+        da: The `DataArray` supplied by the method itself.
+
+    Returns:
+        A `DataArray` backed by a NumPy array.
+    """
+    sparse = _import_sparse()
+    if isinstance(da.data, sparse.COO):
+        return xr.apply_ufunc(sparse.COO.todense, da)
+    return da
+
+
+@pf.register_xarray_dataarray_method
+def to_scipy_sparse(da: xr.DataArray):
+    """Convert a two-dimensional `DataArray` to a SciPy sparse COO array.
+
+    SciPy sparse arrays cannot back a `DataArray`, so the SciPy array is
+    returned on its own, without dimensions or coordinates.
+    Both dense and sparse `DataArray`s can be converted.
+
+    Requires the [`sparse`](https://sparse.pydata.org) package.
+
+    Examples:
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> import janitor.xarray
+        >>> da = xr.DataArray(np.array([[0, 1], [2, 0]]), dims=["x", "y"])
+        >>> da.to_scipy_sparse().format
+        'coo'
+
+    Args:
+        da: The `DataArray` supplied by the method itself.
+
+    Raises:
+        ValueError: If `da` is not two-dimensional.
+
+    Returns:
+        A SciPy sparse array in COO format.
+    """
+    return _to_scipy_sparse(da, "to_scipy_sparse")
+
+
+@pf.register_xarray_dataarray_method
+def tocsc(da: xr.DataArray):
+    """Convert a two-dimensional `DataArray` to a SciPy sparse CSC array.
+
+    SciPy sparse arrays cannot back a `DataArray`, so the SciPy array is
+    returned on its own, without dimensions or coordinates.
+    Both dense and sparse `DataArray`s can be converted.
+
+    Requires the [`sparse`](https://sparse.pydata.org) package.
+
+    Examples:
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> import janitor.xarray
+        >>> da = xr.DataArray(np.array([[0, 1], [2, 0]]), dims=["x", "y"])
+        >>> da.tocsc().format
+        'csc'
+
+    Args:
+        da: The `DataArray` supplied by the method itself.
+
+    Raises:
+        ValueError: If `da` is not two-dimensional.
+
+    Returns:
+        A SciPy sparse array in CSC format.
+    """
+    return _to_scipy_sparse(da, "tocsc")
+
+
+@pf.register_xarray_dataarray_method
+def tocsr(da: xr.DataArray):
+    """Convert a two-dimensional `DataArray` to a SciPy sparse CSR array.
+
+    SciPy sparse arrays cannot back a `DataArray`, so the SciPy array is
+    returned on its own, without dimensions or coordinates.
+    Both dense and sparse `DataArray`s can be converted.
+
+    Requires the [`sparse`](https://sparse.pydata.org) package.
+
+    Examples:
+        >>> import numpy as np
+        >>> import xarray as xr
+        >>> import janitor.xarray
+        >>> da = xr.DataArray(np.array([[0, 1], [2, 0]]), dims=["x", "y"])
+        >>> da.tocsr().format
+        'csr'
+
+    Args:
+        da: The `DataArray` supplied by the method itself.
+
+    Raises:
+        ValueError: If `da` is not two-dimensional.
+
+    Returns:
+        A SciPy sparse array in CSR format.
+    """
+    return _to_scipy_sparse(da, "tocsr")

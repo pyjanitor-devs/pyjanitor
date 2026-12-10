@@ -154,6 +154,7 @@ openpyxl = ">=3.1.5,<4"
 rdkit = ">=2025.9.4,<2026"
 requests = ">=2.32.5,<3"
 pyspark = ">=4.1.1,<5"
+sparse = ">=0.19.3,<0.20"
 
 [tool.pixi.feature.docs.dependencies]
 mkdocs = ">=1.6.1,<2"

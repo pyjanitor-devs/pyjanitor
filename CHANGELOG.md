@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
+
 ## [v0.32.87] - 2026-12-18
 
 -   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin

@@ -335,3 +335,203 @@ def test_single_block_value_matrix_guard_detects_source_alias():
     assert matrix is not None
     assert pivot_module._values_alias_input(matrix, frame)
     assert not pivot_module._values_alias_input(None, frame)
+
+
+def _raw_buffers(obj) -> list[np.ndarray]:
+    """Extract underlying NumPy buffers from an array or ExtensionArray."""
+    bufs = []
+    if isinstance(obj, np.ndarray):
+        bufs.append(obj)
+    for attr in ("_ndarray", "_data", "_codes"):
+        raw = getattr(obj, attr, None)
+        if isinstance(raw, np.ndarray):
+            bufs.append(raw)
+    return bufs
+
+
+def _assert_no_shared_buffers(source: pd.DataFrame, result: pd.DataFrame) -> None:
+    """Verify no column in result shares raw backing memory with source."""
+    source_bufs = [
+        buf for blk in source._mgr.blocks for buf in _raw_buffers(blk.values)
+    ]
+    for col in result.columns:
+        for out_buf in _raw_buffers(result[col]._values):
+            for src_buf in source_bufs:
+                if out_buf.size and src_buf.size:
+                    assert not np.may_share_memory(out_buf, src_buf), (
+                        f"Output column {col!r} aliases source memory."
+                    )
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "Int64",
+        "Float32",
+        "boolean",
+        "str",
+        "category",
+        "datetime64[ns]",
+        "datetime64[ns, UTC]",
+        "timedelta64[ns]",
+        "period[M]",
+    ],
+)
+@pytest.mark.parametrize("with_other", [False, True])
+@pytest.mark.parametrize(
+    "arrangement", ["contiguous", "interleaved", "uneven", "single_rep"]
+)
+@pytest.mark.parametrize("sort_by_appearance", [False, True])
+def test_block_gather_extension_and_temporal_dtypes(
+    kind, with_other, arrangement, sort_by_appearance
+):
+    """Block-aware positional gather preserves values, dtypes, and isolation (#1825)."""
+    if arrangement == "contiguous":
+        groups, parts = ["a", "a", "b", "b"], [0, 1, 0, 1]
+    elif arrangement == "interleaved":
+        groups, parts = ["a", "b", "a", "b"], [1, 0, 0, 1]
+    elif arrangement == "uneven":
+        groups, parts = ["a", "a", "b"], [0, 1, 1]
+    else:
+        groups, parts = ["a", "b"], [0, 0]
+
+    names = [f"c_{i}" for i in range(len(groups))]
+    data = {}
+    for i, name in enumerate(names):
+        if kind == "Int64":
+            data[name] = pd.array([i + 1, pd.NA, i + 3], dtype="Int64")
+        elif kind == "Float32":
+            data[name] = pd.array([i + 0.5, pd.NA, i + 2.5], dtype="Float32")
+        elif kind == "boolean":
+            data[name] = pd.array([bool(i % 2), pd.NA, True], dtype="boolean")
+        elif kind == "str":
+            data[name] = pd.Series([f"x{i}", None, f"z{i}"], dtype="str")
+        elif kind == "category":
+            data[name] = pd.Categorical(["p", "q", None], categories=["p", "q"])
+        elif kind == "datetime64[ns]":
+            base = pd.date_range("2024-01-01", periods=3, unit="ns")
+            data[name] = pd.Series(base + pd.Timedelta(days=i))
+        elif kind == "datetime64[ns, UTC]":
+            base = pd.date_range("2024-01-01", periods=3, tz="UTC")
+            data[name] = pd.Series(base + pd.Timedelta(days=i))
+        elif kind == "timedelta64[ns]":
+            base = pd.timedelta_range("1D", periods=3, unit="ns")
+            data[name] = pd.Series(base + pd.Timedelta(hours=i))
+        else:
+            data[name] = pd.Series(pd.period_range("2024-01", periods=3, freq="M") + i)
+
+    frame = pd.DataFrame(data)
+    original = frame.copy(deep=True)
+    spec = pd.DataFrame({".name": names, ".value": groups})
+    if with_other:
+        spec["part"] = parts
+
+    result = pivot_longer_spec(frame, spec, sort_by_appearance=sort_by_appearance)
+    assert_frame_equal(frame, original)
+    _assert_no_shared_buffers(frame, result)
+
+    # Verify expected length and exact row ordering against column-wise reference.
+    reps = len(set(parts)) if with_other else max(groups.count("a"), groups.count("b"))
+    assert len(result) == len(frame) * reps
+    if arrangement == "contiguous" and not sort_by_appearance:
+        pd.testing.assert_series_equal(
+            result["a"].iloc[:3].reset_index(drop=True),
+            original["c_0"],
+            check_names=False,
+        )
+        pd.testing.assert_series_equal(
+            result["a"].iloc[3:].reset_index(drop=True),
+            original["c_1"],
+            check_names=False,
+        )
+    elif arrangement == "contiguous" and sort_by_appearance:
+        pd.testing.assert_series_equal(
+            result["a"].iloc[::2].reset_index(drop=True),
+            original["c_0"],
+            check_names=False,
+        )
+        pd.testing.assert_series_equal(
+            result["a"].iloc[1::2].reset_index(drop=True),
+            original["c_1"],
+            check_names=False,
+        )
+
+
+@pytest.mark.parametrize("with_other", [False, True])
+@pytest.mark.parametrize("sort_by_appearance", [False, True])
+def test_block_gather_mixed_dtypes_and_empty_complex(with_other, sort_by_appearance):
+    """Mixed NumPy/extension frames and empty complex+float uneven frames match."""
+    frame = pd.DataFrame(
+        {
+            "a_0": pd.Series([1.5, 2.5, 3.5], dtype="float64"),
+            "a_1": pd.Series([10, 20, 30], dtype="int64"),
+            "b_0": pd.Series([1.0, 2.0, 3.0], dtype="float64"),
+            "b_1": pd.array([4, pd.NA, 6], dtype="Int64"),
+            "c_0": pd.Series([True, False, True], dtype="bool"),
+            "c_1": pd.Series([7, 8, 9], dtype="int64"),
+        }
+    )
+    original = frame.copy(deep=True)
+    names = list(frame.columns)
+    spec = pd.DataFrame({".name": names, ".value": ["a", "a", "b", "b", "c", "c"]})
+    if with_other:
+        spec["part"] = [0, 1, 0, 1, 0, 1]
+
+    result = pivot_longer_spec(frame, spec, sort_by_appearance=sort_by_appearance)
+    assert result["a"].dtype == np.dtype("float64")
+    assert result["b"].dtype == pd.Float64Dtype()
+    assert result["c"].dtype == np.dtype("object")
+    assert_frame_equal(frame, original)
+    _assert_no_shared_buffers(frame, result)
+
+    # Empty (0-row) uneven complex64 + float32 frame with missing .value + other slot.
+    empty = pd.DataFrame(
+        {
+            "a_0": pd.Series([], dtype="complex64"),
+            "a_1": pd.Series([], dtype="float32"),
+            "b_0": pd.Series([], dtype="complex64"),
+        }
+    )
+    empty_spec = pd.DataFrame(
+        {".name": ["a_0", "a_1", "b_0"], ".value": ["a", "a", "b"], "part": [0, 1, 0]}
+    )
+    empty_out = pivot_longer_spec(
+        empty, empty_spec, sort_by_appearance=sort_by_appearance
+    )
+    assert empty_out["a"].dtype == np.dtype("complex64")
+    assert empty_out["b"].dtype == np.dtype("complex128")
+
+
+def test_identity_column_selection_preserves_caller_columns():
+    """Skipping redundant iloc copy must never mutate caller DataFrame.columns."""
+    plain = pd.DataFrame({"x": [1, 2], "y": [3, 4]})
+    plain_cols = plain.columns.copy()
+    _ = pivot_longer(plain, names_to="var")
+    pd.testing.assert_index_equal(plain.columns, plain_cols)
+
+    mi_cols = pd.MultiIndex.from_tuples([("a", 1), ("b", 2)])
+    multi = pd.DataFrame([[1, 2], [3, 4]], columns=mi_cols)
+    multi_cols = multi.columns.copy()
+    _ = pivot_longer(multi, names_to=("letter", "num"))
+    pd.testing.assert_index_equal(multi.columns, multi_cols)
+    _ = pivot_longer(multi, names_to=("v",))
+    pd.testing.assert_index_equal(multi.columns, multi_cols)
+
+
+@pytest.mark.parametrize("with_other", [False, True])
+def test_block_gather_handles_nan_group_labels(with_other):
+    """Grouping via integer codes handles NaN labels in .value and others."""
+    frame = pd.DataFrame(
+        {
+            "c0": pd.array([1, 2], dtype="Int64"),
+            "c1": pd.Series([3.0, 4.0], dtype="float64"),
+            "c2": pd.array([5, 6], dtype="Int64"),
+        }
+    )
+    spec = pd.DataFrame({".name": ["c0", "c1", "c2"], ".value": ["a", np.nan, "a"]})
+    if with_other:
+        spec["part"] = [0, np.nan, 1]
+    result = pivot_longer_spec(frame, spec)
+    assert "a" in result.columns
+    assert any(pd.isna(col) for col in result.columns)
+    assert len(result) == (6 if with_other else 4)

@@ -514,6 +514,8 @@ def test_identity_column_selection_preserves_caller_columns():
     multi_cols = multi.columns.copy()
     _ = pivot_longer(multi, names_to=("letter", "num"))
     pd.testing.assert_index_equal(multi.columns, multi_cols)
+    _ = pivot_longer(multi, names_to=("v",))
+    pd.testing.assert_index_equal(multi.columns, multi_cols)
 
 
 @pytest.mark.parametrize("with_other", [False, True])

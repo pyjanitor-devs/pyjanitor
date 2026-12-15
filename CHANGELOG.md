@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `janitor.utils.idempotent` compares DataFrame and Series results with `assert_frame_equal` and `assert_series_equal` instead of `==`, which raised `ValueError` for every DataFrame. Values must match exactly, missing values in the same positions count as equal, and a function that modifies its input in place is still checked. - Issue #197, PR #1897 @sanjith-t-git
+
 ## [v0.32.86] - 2026-12-05
 
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl

@@ -196,6 +196,15 @@ def adorn_totals(
         totals_df = pd.DataFrame([totals_row])
         df = pd.concat([df, totals_df], ignore_index=True)
 
+    # Record the totals that were added, so that adorn_percentages
+    # can leave them out of the denominator (as R janitor does).
+    totals = dict(df.attrs.get("_totals", {}))
+    if where in ("row", "both"):
+        totals["row"] = name
+    if where in ("col", "both"):
+        totals["col"] = name
+    df.attrs["_totals"] = totals
+
     return df
 
 
@@ -230,6 +239,15 @@ def adorn_percentages(
           category    count1  count2
         0        A  0.333333    0.25
         1        B  0.666667    0.75
+
+        Totals added by `adorn_totals` are not counted in the denominator,
+        so a totals row comes out as 1.
+
+        >>> df.adorn_totals("row").adorn_percentages("col")
+          category    count1  count2
+        0        A  0.333333    0.25
+        1        B  0.666667    0.75
+        2    Total  1.000000    1.00
 
     Args:
         df: A pandas DataFrame.
@@ -269,17 +287,32 @@ def adorn_percentages(
     if not numeric_cols:
         return df
 
+    # Totals added by adorn_totals are not data: leave them out of the
+    # denominator, so that a totals row or column comes out as 1.
+    totals = df.attrs.get("_totals", {})
+    totals_col = totals.get("col")
+    if totals_col not in numeric_cols:
+        totals_col = None
+    totals_row = totals.get("row")
+    has_totals_row = (
+        totals_row is not None
+        and len(df) > 0
+        and bool(df.iloc[[-1], 0].eq(totals_row).any())
+    )
+    data_cols = [col for col in numeric_cols if col != totals_col]
+    data_rows = df.iloc[:-1] if has_totals_row else df
+
     if denominator == "row":
-        row_totals = df[numeric_cols].sum(axis=1, skipna=na_rm)
+        row_totals = df[data_cols].sum(axis=1, skipna=na_rm)
         for col in numeric_cols:
             df[col] = df[col] / row_totals
     elif denominator == "col":
         for col in numeric_cols:
-            col_total = df[col].sum(skipna=na_rm)
+            col_total = data_rows[col].sum(skipna=na_rm)
             if col_total != 0:
                 df[col] = df[col] / col_total
     else:  # "all"
-        grand_total = df[numeric_cols].sum(skipna=na_rm).sum()
+        grand_total = data_rows[data_cols].sum(skipna=na_rm).sum()
         if grand_total != 0:
             for col in numeric_cols:
                 df[col] = df[col] / grand_total

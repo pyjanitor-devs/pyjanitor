@@ -136,6 +136,43 @@ def test_adorn_percentages_stores_original_counts(simple_df):
     assert result.attrs["_original_counts"].iloc[0]["count1"] == 10
 
 
+@pytest.mark.functions
+@pytest.mark.parametrize("where", ["row", "col", "both"])
+@pytest.mark.parametrize("denominator", ["row", "col", "all"])
+def test_adorn_percentages_after_adorn_totals(simple_df, where, denominator):
+    """Totals added by adorn_totals are left out of the denominator."""
+    counts = simple_df.set_index("category")
+    full = counts.assign(Total=counts.sum(axis=1))
+    full.loc["Total"] = full.sum()
+    data = full.drop(index="Total")
+    if denominator == "row":
+        row_sums = counts.sum(axis=1)
+        row_sums.loc["Total"] = row_sums.sum()
+        expected = full.div(row_sums, axis=0)
+    elif denominator == "col":
+        expected = full / data.sum()
+    else:
+        expected = full / counts.to_numpy().sum()
+    if where == "row":
+        expected = expected.drop(columns="Total")
+    elif where == "col":
+        expected = expected.drop(index="Total")
+    expected = expected.rename_axis("category").reset_index()
+
+    result = simple_df.adorn_totals(where).adorn_percentages(denominator)
+
+    pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+
+
+@pytest.mark.functions
+def test_adorn_percentages_ignores_totals_row_removed_by_filtering(simple_df):
+    """A Total row that was dropped is not treated as a totals row."""
+    totals = simple_df.adorn_totals("row")
+    result = totals.iloc[:-1].adorn_percentages("col")
+    expected = simple_df.adorn_percentages("col")
+    pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+
+
 # Tests for adorn_pct_formatting
 
 

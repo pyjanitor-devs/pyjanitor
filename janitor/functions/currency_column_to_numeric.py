@@ -1,6 +1,7 @@
 from functools import partial
 from typing import Optional, Union
 
+import numpy as np
 import pandas as pd
 import pandas_flavor as pf
 
@@ -118,9 +119,12 @@ def currency_column_to_numeric(
             .str.strip()
             .str.replace(r"[$€£¥₹₩₽₱฿₺]", "", regex=True)
             .str.replace(",", "", regex=False)
+            # Spreadsheet exports often put a space, or a non-breaking
+            # space, between the symbol and the number, as in "($ 12.12)".
+            .str.replace(r"\s+", "", regex=True)
             .str.replace(")", "", regex=False)
             .str.replace("(", "-", regex=False)
-            .replace({"-": 0.0})
+            .replace({"-": 0.0, "": np.nan})
             .astype(float)
         )
         return df.assign(**{column_name: outcome})

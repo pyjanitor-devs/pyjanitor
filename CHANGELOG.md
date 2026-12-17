@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `currency_column_to_numeric` with `cleaning_style="accounting"` now returns `NaN` for empty strings instead of raising `ValueError`, and accepts spaces between the currency symbol and the number, as in `"($ 12.12)"`. @senanurcetin
+
 ## [v0.32.86] - 2026-12-05
 
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl

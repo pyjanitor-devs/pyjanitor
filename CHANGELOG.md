@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #TBD @senanurcetin
+-   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #1905 @senanurcetin
 
 ## [v0.32.86] - 2026-12-05
 

@@ -121,7 +121,9 @@ def currency_column_to_numeric(
             .str.replace(",", "", regex=False)
             # Spreadsheet exports often put a space, or a non-breaking
             # space, between the symbol and the number, as in "($ 12.12)".
-            .str.replace(r"\s+", "", regex=True)
+            # The non-breaking space is listed on its own because `\s`
+            # does not match it in every regex engine pandas can use.
+            .str.replace("[\\s\u00a0]+", "", regex=True)
             .str.replace(")", "", regex=False)
             .str.replace("(", "-", regex=False)
             .replace({"-": 0.0, "": np.nan})

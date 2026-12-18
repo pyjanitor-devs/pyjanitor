@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+
 ## [v0.32.87] - 2026-12-18
 
 -   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin

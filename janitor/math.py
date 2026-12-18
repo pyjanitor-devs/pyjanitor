@@ -322,11 +322,13 @@ def z_score(
     """
     mean = s.mean()
     std = s.std()
-    if std == 0:
-        return 0
     if moments_dict is not None:
         moments_dict[keys[0]] = mean
         moments_dict[keys[1]] = std
+    if std == 0:
+        # A constant Series has no spread: every value is 0 standard
+        # deviations from the mean. Keep the index and missing values.
+        return (s - mean) * 0.0
     return (s - mean) / std
 
 

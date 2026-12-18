@@ -145,6 +145,32 @@ def test_find_header_nullable_string_dtype():
 
 
 @pytest.mark.functions
+def test_find_header_numpy_integer_and_bool_columns(messy_spreadsheet):
+    """NumPy integer positions work while NumPy booleans raise ValueError."""
+    named = pd.DataFrame({"alpha": [np.nan, "ID"], "beta": [np.nan, "Region"]})
+    assert named.find_header("Region", column=np.int64(1)) == 1
+    with pytest.raises(ValueError, match="cannot be a boolean"):
+        messy_spreadsheet.find_header("Customer ID", column=np.bool_(True))
+
+
+@pytest.mark.functions
+def test_find_header_list_like_target_compares_per_cell():
+    """List-like targets compare per cell rather than broadcasting across rows."""
+    numeric_df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
+    for target in ([1, 2], (1, 2), [1]):
+        with pytest.raises(ValueError, match="not found"):
+            numeric_df.find_header(target)
+
+    tuple_df = pd.DataFrame(
+        {
+            "a": [("Title",), ("ID", "Name"), ("C1", "Val")],
+            "b": [0, 1, 2],
+        }
+    )
+    assert tuple_df.find_header(("ID", "Name")) == 1
+
+
+@pytest.mark.functions
 def test_find_header_empty_df_raises():
     """Empty dataframe raises ValueError."""
     df = pd.DataFrame()

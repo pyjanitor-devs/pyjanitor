@@ -22,7 +22,7 @@ def _resolve_column_series(
     if column is None:
         return df.iloc[:, 0], "column 0"
 
-    if isinstance(column, bool):
+    if isinstance(column, (bool, np.bool_)):
         raise ValueError(
             "Column cannot be a boolean; pass a column label or integer position."
         )
@@ -40,10 +40,33 @@ def _resolve_column_series(
             raise ValueError(f"Column {column!r} matched multiple columns.")
         return selected, f"column {column!r}"
 
-    if isinstance(column, int) and 0 <= column < df.shape[1]:
-        return df.iloc[:, column], f"column position {column}"
+    if isinstance(column, (int, np.integer)):
+        pos = int(column)
+        if 0 <= pos < df.shape[1]:
+            return df.iloc[:, pos], f"column position {pos}"
 
     raise ValueError(f"Column {column!r} not found in DataFrame.")
+
+
+def _first_true_index(mask: pd.Series, error_msg: str) -> int:
+    """Return the first positional index where `mask` is True, or raise ValueError."""
+    indices = np.flatnonzero(mask.to_numpy(dtype=bool, na_value=False))
+    if indices.size == 0:
+        raise ValueError(error_msg)
+    return int(indices[0])
+
+
+def _match_target_mask(series: pd.Series, target: Any) -> pd.Series:
+    """Compare each cell in `series` to `target` without broadcasting list-likes."""
+    if not pd.api.types.is_list_like(target):
+        return series == target
+
+    # Compare per cell so list/tuple targets don't broadcast across rows.
+    if isinstance(target, np.ndarray):
+        return series.map(
+            lambda val: isinstance(val, np.ndarray) and np.array_equal(val, target)
+        )
+    return series.map(lambda val: not isinstance(val, np.ndarray) and val == target)
 
 
 @pf.register_dataframe_method
@@ -113,14 +136,13 @@ def find_header(
         raise ValueError("Cannot find header in an empty DataFrame.")
 
     if target is None:
-        complete_mask = df.notna().all(axis=1)
-        if not complete_mask.any():
-            raise ValueError("No complete row found without missing values.")
-        return int(np.flatnonzero(complete_mask.to_numpy(dtype=bool))[0])
+        return _first_true_index(
+            df.notna().all(axis=1),
+            "No complete row found without missing values.",
+        )
 
     series, col_desc = _resolve_column_series(df, column)
-    match_mask = (series == target).fillna(False)
-    if not match_mask.any():
-        raise ValueError(f"Target value {target!r} was not found in {col_desc}.")
-
-    return int(np.flatnonzero(match_mask.to_numpy(dtype=bool))[0])
+    return _first_true_index(
+        _match_target_mask(series, target),
+        f"Target value {target!r} was not found in {col_desc}.",
+    )

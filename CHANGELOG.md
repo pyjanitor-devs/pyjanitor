@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #TBD @senanurcetin
+-   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin
 
 ## [v0.32.86] - 2026-12-05
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.87] - 2026-12-18
+
 -   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin
 
 ## [v0.32.86] - 2026-12-05
@@ -790,7 +792,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...HEAD
+
+[v0.32.87]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...v0.32.87
 
 [v0.32.86]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...v0.32.86
 

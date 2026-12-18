@@ -1337,6 +1337,33 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "cpruijsen",
+      "name": "Christopher Pruijsen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3891941?v=4",
+      "profile": "https://github.com/cpruijsen",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "EnesSoydan",
+      "name": "Burak Enes Soydan",
+      "avatar_url": "https://avatars.githubusercontent.com/u/191651630?v=4",
+      "profile": "https://github.com/EnesSoydan",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Jefferyjia",
+      "name": "Jefferyjia",
+      "avatar_url": "https://avatars.githubusercontent.com/u/90028666?v=4",
+      "profile": "https://github.com/Jefferyjia",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "badgeTemplate": "<img alt=\"All Contributors: {{contributorCount}}\" src=\"https://img.shields.io/github/all-contributors/{{projectOwner}}/{{projectName}}?color=ee8449&style=flat-square\">",

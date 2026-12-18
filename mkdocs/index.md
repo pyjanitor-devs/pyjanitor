@@ -516,6 +516,9 @@ Thanks goes to these wonderful people who have contributed to pyjanitor:
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Psycoder0611"><img src="https://avatars.githubusercontent.com/u/241852331?v=4&size=100" width="100px" height="100px" alt="Trapti Kulshrestha"/><br /><sub><b>Trapti Kulshrestha</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Psycoder0611" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/cpruijsen"><img src="https://avatars.githubusercontent.com/u/3891941?v=4&size=100" width="100px" height="100px" alt="Christopher Pruijsen"/><br /><sub><b>Christopher Pruijsen</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=cpruijsen" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/EnesSoydan"><img src="https://avatars.githubusercontent.com/u/191651630?v=4&size=100" width="100px" height="100px" alt="Burak Enes Soydan"/><br /><sub><b>Burak Enes Soydan</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=EnesSoydan" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Jefferyjia"><img src="https://avatars.githubusercontent.com/u/90028666?v=4&size=100" width="100px" height="100px" alt="Jefferyjia"/><br /><sub><b>Jefferyjia</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Jefferyjia" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

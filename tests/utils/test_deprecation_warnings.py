@@ -179,6 +179,7 @@ def test_refactored_methods_emit_one_future_warning():
         "label_encode": lambda: df.copy().label_encode("group"),
         "filter_on": lambda: df.filter_on("value > 1"),
         "filter_column_isin": lambda: df.filter_column_isin("group", ["a"]),
+        "filter_string": lambda: df.filter_string("group", "a"),
         "ungroup": lambda: df.groupby("group").ungroup(),
     }
 

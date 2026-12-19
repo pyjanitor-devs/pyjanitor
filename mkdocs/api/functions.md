@@ -56,6 +56,7 @@
         - rle_id
         - round_to_fraction
         - row_to_names
+        - find_header
         - scale_mad
         - select
         - shuffle

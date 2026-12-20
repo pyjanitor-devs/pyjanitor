@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import singledispatch
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -16,7 +17,7 @@ from janitor.utils import check, deprecated_alias
 @deprecated_alias(row_number="row_numbers", remove_row="remove_rows")
 def row_to_names(
     df: pd.DataFrame,
-    row_numbers: int | list | slice | str = 0,
+    row_numbers: int | list | slice | Literal["find_header"] = 0,
     remove_rows: bool = False,
     remove_rows_above: bool = False,
     reset_index: bool = False,
@@ -79,10 +80,10 @@ def row_to_names(
     Args:
         df: A pandas DataFrame.
         row_numbers: Position of the row(s) containing the variable names.
-            It can be an integer, a list, a slice, or the string `'find_header'`
+            It can be an integer, a list, a slice, or `'find_header'`
             (uses `find_header(df)`, which selects the first row with no missing
-            values; call `find_header(target, column)` directly if the title row
-            is complete or the header contains missing values).
+            values; to pass `target` or `column`, use
+            `df.row_to_names(df.find_header("ID"), ...)` directly).
             Defaults to 0 (first row).
         remove_rows: Whether the row(s) should be removed from the DataFrame.
         remove_rows_above: Whether the row(s) above the selected row should

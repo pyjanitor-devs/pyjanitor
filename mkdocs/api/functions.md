@@ -33,6 +33,7 @@
         - factorize_columns
         - fill
         - filter
+        - find_header
         - find_replace
         - flag_nulls
         - flag_outliers
@@ -56,7 +57,6 @@
         - rle_id
         - round_to_fraction
         - row_to_names
-        - find_header
         - scale_mad
         - select
         - shuffle

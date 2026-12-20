@@ -169,6 +169,14 @@ def test_find_header_list_like_target_compares_per_cell():
     )
     assert tuple_df.find_header(("ID", "Name")) == 1
 
+    array_df = pd.DataFrame(
+        {
+            "a": [np.array(["Title"]), np.array(["ID", "Name"])],
+            "b": [0, 1],
+        }
+    )
+    assert array_df.find_header(np.array(["ID", "Name"])) == 1
+
 
 @pytest.mark.functions
 def test_find_header_empty_df_raises():
@@ -203,6 +211,16 @@ def test_find_header_invalid_column_raises(messy_spreadsheet):
     """Invalid column position or name raises ValueError."""
     with pytest.raises(ValueError, match="Column .* not found"):
         messy_spreadsheet.find_header("Revenue", column=99)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("column", ["nonexistent", 1, 0])
+def test_find_header_column_without_target_raises(messy_spreadsheet, column):
+    """Passing column when target is None raises ValueError."""
+    with pytest.raises(
+        ValueError, match="`column` cannot be provided when `target` is None"
+    ):
+        messy_spreadsheet.find_header(None, column=column)
 
 
 @pytest.mark.functions

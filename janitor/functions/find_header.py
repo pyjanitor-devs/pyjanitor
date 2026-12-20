@@ -95,6 +95,9 @@ def find_header(
         over positional lookup. For integer-labelled columns such as `[1, 0]`,
         `column=1` selects the column labelled `1`, not positional index `1`.
 
+        Cell comparison follows pandas equality semantics (for example,
+        `find_header(True)` matches a cell holding `1`).
+
     Examples:
         Find the first complete row:
 
@@ -124,8 +127,9 @@ def find_header(
             precedence over positional integers. Defaults to column position 0.
 
     Raises:
-        ValueError: If `df` is empty, if no complete row exists, if `column` is
-            invalid or not found, or if `target` is not found.
+        ValueError: If `df` is empty, if `column` is passed without `target`,
+            if no complete row exists, if `column` is invalid or not found, or
+            if `target` is not found.
 
     Returns:
         Integer positional index of the detected header row.
@@ -136,6 +140,8 @@ def find_header(
         raise ValueError("Cannot find header in an empty DataFrame.")
 
     if target is None:
+        if column is not None:
+            raise ValueError("`column` cannot be provided when `target` is None.")
         return _first_true_index(
             df.notna().all(axis=1),
             "No complete row found without missing values.",

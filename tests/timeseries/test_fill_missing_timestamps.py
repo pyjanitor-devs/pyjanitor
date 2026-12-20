@@ -63,3 +63,63 @@ def test__get_missing_timestamps(timeseries_dataframe):
         last_time_stamp=timeseries_dataframe.index.max(),
     )
     assert set(missing_timestamps.index) == set(timestamps_to_drop)
+
+
+@pytest.mark.timeseries
+@pytest.mark.parametrize(
+    "index, frequency",
+    [
+        (["2020-01-01 00:00", "2020-01-01 00:30", "2020-01-01 01:00"], "1h"),
+        (["2020-01-01 00:00", "2020-01-01 00:30", "2020-01-01 02:00"], "1h"),
+        (["2024-01-01", "2024-01-08", "2024-01-22"], "W"),
+        (["2024-01-15", "2024-02-01", "2024-03-01"], "MS"),
+    ],
+)
+def test_fill_missing_timestamps_off_grid_raises(index, frequency):
+    """Test that timestamps off the frequency grid raise instead of vanishing."""
+    df = pd.DataFrame({"v1": [1, 2, 3]}, index=pd.to_datetime(index))
+    with pytest.raises(ValueError, match="not on the"):
+        fill_missing_timestamps(df, frequency)
+
+
+@pytest.mark.timeseries
+def test_fill_missing_timestamps_off_grid_outside_bounds():
+    """Test that rows outside the given bounds do not raise."""
+    index = pd.to_datetime(["2020-01-01 00:00", "2020-01-01 01:00", "2020-01-01 03:30"])
+    df = pd.DataFrame({"v1": [1, 2, 3]}, index=index)
+    result = fill_missing_timestamps(
+        df, "1h", last_time_stamp=pd.Timestamp("2020-01-01 02:00")
+    )
+    assert len(result) == 3
+
+
+@pytest.mark.timeseries
+def test_fill_missing_timestamps_off_grid_inside_given_bounds():
+    """Test that bounds do not disable the grid check."""
+    index = pd.to_datetime(["2020-01-01 00:00", "2020-01-01 00:30", "2020-01-01 02:00"])
+    df = pd.DataFrame({"v1": [1, 2, 3]}, index=index)
+    with pytest.raises(ValueError, match="not on the"):
+        fill_missing_timestamps(
+            df,
+            "1h",
+            first_time_stamp=pd.Timestamp("2020-01-01 00:00"),
+            last_time_stamp=pd.Timestamp("2020-01-01 02:00"),
+        )
+
+
+@pytest.mark.timeseries
+@pytest.mark.parametrize(
+    "index, frequency, grid_start",
+    [
+        (["2024-01-01", "2024-01-08"], "W", "2024-01-07"),
+        (["2024-01-01", "2024-02-01"], "ME", "2024-01-31"),
+        (["2024-01-15", "2024-02-01"], "MS", "2024-02-01"),
+    ],
+)
+def test_fill_missing_timestamps_off_grid_message_names_grid_start(
+    index, frequency, grid_start
+):
+    """Test that the message names a start date that lies on the grid."""
+    df = pd.DataFrame({"v1": [1, 2]}, index=pd.to_datetime(index))
+    with pytest.raises(ValueError, match=f"grid starts at {grid_start}"):
+        fill_missing_timestamps(df, frequency)

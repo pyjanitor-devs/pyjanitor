@@ -3,7 +3,12 @@
 ## [Unreleased]
 
 -   [DEPR] Add a deprecation warning for `fill_missing_timestamps`; use `pd.DataFrame.asfreq`, or `pd.DataFrame.reindex` with `pd.date_range` when explicit bounds are needed. The docstring now shows the pandas equivalents. - Issue #1045 - PR #1910 @samukweku
+
+## [v0.32.88] - 2026-12-21
+
+-   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
 
 ## [v0.32.87] - 2026-12-18
 
@@ -795,7 +800,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...HEAD
+
+[v0.32.88]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...v0.32.88
 
 [v0.32.87]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...v0.32.87
 

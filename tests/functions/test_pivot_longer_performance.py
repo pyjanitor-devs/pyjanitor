@@ -337,6 +337,11 @@ def test_single_block_value_matrix_guard_detects_source_alias():
     assert not pivot_module._values_alias_input(None, frame)
 
 
+requires_pyarrow = pytest.mark.skipif(
+    importlib.util.find_spec("pyarrow") is None, reason="pyarrow is not installed"
+)
+
+
 def _raw_buffers(obj) -> list[np.ndarray]:
     """Extract underlying NumPy buffers from an array or ExtensionArray."""
     bufs = []
@@ -375,6 +380,8 @@ def _assert_no_shared_buffers(source: pd.DataFrame, result: pd.DataFrame) -> Non
         "datetime64[ns, UTC]",
         "timedelta64[ns]",
         "period[M]",
+        pytest.param("int64[pyarrow]", marks=requires_pyarrow),
+        pytest.param("string[pyarrow]", marks=requires_pyarrow),
     ],
 )
 @pytest.mark.parametrize("with_other", [False, True])
@@ -385,7 +392,16 @@ def _assert_no_shared_buffers(source: pd.DataFrame, result: pd.DataFrame) -> Non
 def test_block_gather_extension_and_temporal_dtypes(
     kind, with_other, arrangement, sort_by_appearance
 ):
-    """Block-aware positional gather preserves values, dtypes, and isolation (#1825)."""
+    """Block-aware positional gather preserves values, dtypes, and isolation (#1825).
+
+    Each arrangement lays out the `.value` groups `a` and `b` differently:
+
+    - contiguous: `a, a, b, b`, so each group is a slice of its block.
+    - interleaved: `a, b, a, b`, so each group needs a positional gather. With
+      `part`, the slots are also out of order.
+    - uneven: `a, a, b`, so `b` has a missing slot that is padded with NaN.
+    - single_rep: `a, b`, one column per group, so no concatenation is needed.
+    """
     if arrangement == "contiguous":
         groups, parts = ["a", "a", "b", "b"], [0, 1, 0, 1]
     elif arrangement == "interleaved":
@@ -400,6 +416,10 @@ def test_block_gather_extension_and_temporal_dtypes(
     for i, name in enumerate(names):
         if kind == "Int64":
             data[name] = pd.array([i + 1, pd.NA, i + 3], dtype="Int64")
+        elif kind == "int64[pyarrow]":
+            data[name] = pd.array([i + 1, None, i + 3], dtype="int64[pyarrow]")
+        elif kind == "string[pyarrow]":
+            data[name] = pd.array([f"x{i}", None, f"z{i}"], dtype="string[pyarrow]")
         elif kind == "Float32":
             data[name] = pd.array([i + 0.5, pd.NA, i + 2.5], dtype="Float32")
         elif kind == "boolean":
@@ -516,6 +536,54 @@ def test_identity_column_selection_preserves_caller_columns():
     pd.testing.assert_index_equal(multi.columns, multi_cols)
     _ = pivot_longer(multi, names_to=("v",))
     pd.testing.assert_index_equal(multi.columns, multi_cols)
+
+
+@pytest.mark.parametrize(
+    "columns_kind, kwargs",
+    [
+        ("flat", {"names_to": ".value", "names_pattern": "(.)_"}),
+        ("flat", {"names_to": (".value", "num"), "names_sep": "_"}),
+        ("named", {"names_to": ".value", "names_pattern": "(.)_"}),
+        ("named", {"names_to": (".value", "num"), "names_sep": "_"}),
+        ("named_multiindex", {"names_to": (".value", "num")}),
+        ("unnamed_multiindex", {"names_to": (".value", "num")}),
+    ],
+)
+@pytest.mark.parametrize("sort_by_appearance", [False, True])
+def test_pivot_longer_identity_columns_leave_input_unchanged(
+    columns_kind, kwargs, sort_by_appearance
+):
+    """Pivoting every column in order must not rename or alias the input.
+
+    With identity columns `pivot_longer` skips its `df.iloc` copy, so the
+    block gather reads the caller's frame directly, and an unnamed MultiIndex
+    is renamed from `names_to` only on a shallow copy.
+    """
+    labels = ["a_1", "a_2", "b_1", "b_2"]
+    frame = pd.DataFrame(
+        {
+            "a_1": pd.array([1, None, 3], dtype="Int64"),
+            "a_2": pd.Series([1.5, 2.5, 3.5]),
+            "b_1": pd.Series(pd.date_range("2024-01-01", periods=3)),
+            "b_2": pd.Series(pd.date_range("2024-02-01", periods=3)),
+        }
+    )
+    if columns_kind == "named":
+        frame.columns = pd.Index(labels, name="label")
+    elif columns_kind.endswith("multiindex"):
+        frame.columns = pd.MultiIndex.from_tuples(
+            [tuple(label.split("_")) for label in labels],
+            names=["value", "num"] if columns_kind == "named_multiindex" else None,
+        )
+    original = frame.copy(deep=True)
+    original_columns = frame.columns.copy()
+
+    result = pivot_longer(frame, sort_by_appearance=sort_by_appearance, **kwargs)
+
+    pd.testing.assert_index_equal(frame.columns, original_columns)
+    assert list(frame.columns.names) == list(original_columns.names)
+    assert_frame_equal(frame, original)
+    _assert_no_shared_buffers(frame, result)
 
 
 @pytest.mark.parametrize("with_other", [False, True])

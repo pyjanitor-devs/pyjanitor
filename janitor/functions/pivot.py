@@ -635,6 +635,9 @@ def _data_checks_pivot_longer(
     # it is the column_names that may be duplicated
     # since we are ultimately flipping them into long form
     index = {name: df[name]._values for name in index}
+    # When every column is pivoted in its original order, `df` is still the
+    # caller's frame. Any later `df.columns = ...` must first make a shallow
+    # copy when `df_copied` is False, or it renames the caller's columns.
     df_copied = column_level is not None
     if not (
         column_names.size == df.columns.size
@@ -1982,6 +1985,13 @@ def _fast_ravel_group(
     return flat
 
 
+# The block-aware gather below reads pandas internals: `df._mgr.blocks`,
+# `Block.mgr_locs.as_array`, and `._ndarray` / `._simple_new` on
+# DatetimeArray and TimedeltaArray. It assumes 2D blocks hold only a NumPy
+# array, DatetimeArray or TimedeltaArray, and that other extension arrays sit
+# in 1D blocks, as in pandas>=3.0.0 (the floor in pyproject.toml). The parity
+# and aliasing tests in tests/functions/test_pivot_longer_performance.py
+# guard these assumptions across pandas upgrades.
 def _extract_block_metadata(df: pd.DataFrame) -> tuple:
     """Extract per-column block coordinates once without allocating Series."""
     ncols = df.shape[1]
@@ -2026,7 +2036,14 @@ def _extract_block_metadata(df: pd.DataFrame) -> tuple:
 
 
 def _reindex_na_dtype(block_values: list) -> np.dtype:
-    """Match pandas DataFrame.reindex missing-column NaN dtype (GH45857)."""
+    """NaN dtype for missing (.value, names) slots, as `DataFrame.reindex` chose it.
+
+    The old path filled these slots with `df.reindex(columns=...)`. Its
+    `BlockManager._make_na_block` takes the common dtype of all the frame's
+    blocks, not just the group's, and keeps it for the NaN fill only if it is
+    floating (GH45857); otherwise the fill is float64. So an all-float32 frame
+    pads with float32 NaN, and one float32 group in a float64 frame does not.
+    """
     if not block_values:
         return np.dtype(np.float64)
     common = find_common_type([vals.dtype for vals in block_values])
@@ -2121,6 +2138,7 @@ def _gather_value_group(
                     return out.ravel(order="C")
 
     # General path: extension arrays, mixed dtypes, object upcasts, or missing slots.
+    # Missing (.value, names) slots came from `df.reindex`; see _reindex_na_dtype.
     if has_neg:
         na_dtype = null_cache.get("_na_dtype")
         if na_dtype is None:
@@ -2150,6 +2168,9 @@ def _gather_value_group(
             parts.append(vals if block_ndim[bid] == 1 else vals[int(col_bpos[p])])
         any_ext = bool(col_is_ext[pos].any())
         if n_pos < reps:
+            # A short .value-only group was padded with `np.full(..., np.nan)`,
+            # always float64, and `concat_compat` chose the result dtype. Doing
+            # the same gives the old dtype, e.g. Int64 + float64 NaN -> Float64.
             pad_len = len_df * (reps - n_pos)
             cache_key = (pad_len, np.dtype(np.float64))
             nan_pad = null_cache.get(cache_key)

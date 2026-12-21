@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign`, and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku
+-   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign` (build the groupby from the frame you assign into), and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
 

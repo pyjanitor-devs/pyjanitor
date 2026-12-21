@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+-   [BUG] `chisq_test` and `fisher_test` now remove totals that `adorn_totals` added under a custom name, instead of counting them as data. - Issue #1912, PR #1913 @senanurcetin
+-   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #1905 @senanurcetin
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

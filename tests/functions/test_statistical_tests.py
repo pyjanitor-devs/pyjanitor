@@ -81,3 +81,23 @@ def test_fisher_test_requires_2x2():
     tabyl_df = df.tabyl("row", "col")
     with pytest.raises(ValueError, match="2x2"):
         tabyl_df.fisher_test()
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("where", ["row", "col", "both"])
+@pytest.mark.parametrize("name", ["Total", "Sum"])
+def test_tabyl_tests_remove_totals_with_any_name(where, name):
+    """Totals are removed whatever name adorn_totals gave them."""
+    df = pd.DataFrame({"category": ["A", "B"], "x": [10, 30], "y": [40, 20]})
+    with_totals = df.adorn_totals(where, name=name)
+
+    with pytest.warns(UserWarning, match="Totals"):
+        chisq = with_totals.chisq_test()
+    with pytest.warns(UserWarning, match="Totals"):
+        fisher = with_totals.fisher_test()
+
+    expected = df.chisq_test()
+    assert chisq.dof == expected.dof
+    assert chisq.statistic == pytest.approx(expected.statistic)
+    pd.testing.assert_frame_equal(chisq.observed, df)
+    assert fisher.pvalue == pytest.approx(df.fisher_test().pvalue)

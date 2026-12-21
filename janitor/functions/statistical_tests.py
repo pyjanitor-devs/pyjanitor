@@ -34,25 +34,28 @@ class FisherTestResult:
     pvalue: float
 
 
+def _totals_names(df: pd.DataFrame, where: str) -> set[str]:
+    """Names of the totals row or column: the default, plus any custom name
+    that adorn_totals recorded.
+    """
+    recorded = df.attrs.get("_totals", {}).get(where)
+    return {"Total"} if recorded is None else {"Total", recorded}
+
+
 def _identify_totals(df: pd.DataFrame) -> list[str]:
     removed: list[str] = []
-    if "Total" in df.columns:
+    if df.columns.isin(_totals_names(df, "col")).any():
         removed.append("column")
-    first_col = df.columns[0]
-    if df[first_col].eq("Total").any():
+    if df.iloc[:, 0].isin(_totals_names(df, "row")).any():
         removed.append("row")
     return removed
 
 
 def _drop_totals(df: pd.DataFrame) -> pd.DataFrame:
-    df = df.copy()
-    if "Total" in df.columns:
-        df = df.drop(columns=["Total"])
-    first_col = df.columns[0]
-    total_mask = df[first_col].eq("Total")
-    if total_mask.any():
-        df = df.loc[~total_mask].reset_index(drop=True)
-    return df
+    is_total_col = df.columns.isin(_totals_names(df, "col"))
+    df = df.loc[:, ~is_total_col]
+    is_total_row = df.iloc[:, 0].isin(_totals_names(df, "row"))
+    return df.loc[~is_total_row].reset_index(drop=True)
 
 
 def _validate_two_way_tabyl(df: pd.DataFrame, func_name: str) -> None:

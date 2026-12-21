@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+-   [TST] Run `tests/polars` and `janitor/polars` doctests in CI on Python 3.13 with Polars 2.x. The py311, py312, and py313 environments keep Polars 1.41.1. - Issue #1818, PR #1839 @ericmjl
+-   [BUG] Build the Polars `pivot_longer` name spec with `list.to_struct(fields=...)`. Polars 2 removed the `upper_bound` argument. - Issue #1818, PR #1839 @ericmjl
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

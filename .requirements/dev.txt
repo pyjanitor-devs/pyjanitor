@@ -5,7 +5,7 @@
 #    pip-compile .requirements/dev.in
 #
 black==26.10.1
-    # via -r .requirements/dev.in
+    # via -r dev.in
 build==1.6.1
     # via pip-tools
 cfgv==3.5.0
@@ -15,19 +15,19 @@ click==8.5.0
     #   black
     #   pip-tools
 darglint==1.8.1
-    # via -r .requirements/dev.in
+    # via -r dev.in
 distlib==0.4.4
     # via virtualenv
-filelock==4.2.4
+filelock==4.3.0
     # via
     #   python-discovery
     #   virtualenv
 flake8==7.4.1
-    # via -r .requirements/dev.in
+    # via -r dev.in
 identify==2.6.20
     # via pre-commit
 isort==9.0.2
-    # via -r .requirements/dev.in
+    # via -r dev.in
 mccabe==0.7.0
     # via flake8
 mypy-extensions==1.1.0
@@ -45,13 +45,13 @@ packaging==26.3
 pathspec==1.1.1
     # via black
 pip-tools==7.6.2
-    # via -r .requirements/dev.in
+    # via -r dev.in
 platformdirs==4.13.5
     # via
     #   black
     #   virtualenv
 pre-commit==4.7.0
-    # via -r .requirements/dev.in
+    # via -r dev.in
 pycodestyle==2.15.0
     # via flake8
 pyflakes==4.0.3

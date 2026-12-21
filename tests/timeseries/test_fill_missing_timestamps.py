@@ -123,3 +123,69 @@ def test_fill_missing_timestamps_off_grid_message_names_grid_start(
     df = pd.DataFrame({"v1": [1, 2]}, index=pd.to_datetime(index))
     with pytest.raises(ValueError, match=f"grid starts at {grid_start}"):
         fill_missing_timestamps(df, frequency)
+
+
+@pytest.mark.timeseries
+def test_fill_missing_timestamps_off_grid_counts_rows():
+    """Test that duplicated off-grid timestamps are counted per row."""
+    index = pd.to_datetime(["2020-01-01 00:00", "2020-01-01 00:30", "2020-01-01 00:30"])
+    df = pd.DataFrame({"v1": [1, 2, 3]}, index=index)
+    with pytest.raises(ValueError, match=r"^2 index timestamp\(s\)"):
+        fill_missing_timestamps(df, "1h")
+
+
+@pytest.mark.timeseries
+def test__get_missing_timestamps_off_grid_raises():
+    """Test that _get_missing_timestamps raises on off-grid input."""
+    index = pd.to_datetime(["2020-01-01 00:00", "2020-01-01 00:30"])
+    df = pd.DataFrame({"v1": [1, 2]}, index=index)
+    with pytest.raises(ValueError, match="not on the"):
+        _get_missing_timestamps(df, "1h")
+
+
+@pytest.mark.timeseries
+def test_fill_missing_timestamps_off_grid_fixed_frequency_anchor():
+    """Test that a fixed frequency anchors the grid at the first timestamp."""
+    index = pd.to_datetime(["2020-01-01 00:30", "2020-01-01 02:30"])
+    df = pd.DataFrame({"v1": [1, 2]}, index=index)
+    result = fill_missing_timestamps(df, "1h")
+    assert list(result.index) == list(
+        pd.date_range("2020-01-01 00:30", periods=3, freq="1h")
+    )
+
+
+@pytest.mark.timeseries
+def test_fill_missing_timestamps_off_grid_message_remedies():
+    """Test that each remedy named in the message makes the call succeed."""
+    hourly = pd.DataFrame(
+        {"v1": [1, 2, 3]},
+        index=pd.to_datetime(
+            ["2020-01-01 00:00", "2020-01-01 00:30", "2020-01-01 02:00"]
+        ),
+    )
+    with pytest.raises(ValueError) as excinfo:
+        fill_missing_timestamps(hourly, "1h")
+    message = str(excinfo.value)
+    assert "DataFrame.resample('1h')" in message
+    assert ".first()" in message
+    assert ".mean()" in message
+    assert "floor" not in message
+
+    # remedy 1: resample with each named aggregation
+    for aggregation in ("first", "mean"):
+        resampled = getattr(hourly.resample("1h"), aggregation)()
+        result = fill_missing_timestamps(resampled, "1h")
+        assert list(result.index) == list(
+            pd.date_range("2020-01-01 00:00", periods=3, freq="1h")
+        )
+
+    # remedy 2: pass a frequency whose grid contains the index
+    weekly = pd.DataFrame(
+        {"v1": [1, 2, 3]},
+        index=pd.to_datetime(["2024-01-01", "2024-01-08", "2024-01-22"]),
+    )
+    with pytest.raises(ValueError, match="'W-MON'"):
+        fill_missing_timestamps(weekly, "W")
+    result = fill_missing_timestamps(weekly, "W-MON")
+    assert len(result) == 4
+    assert result["v1"].notna().sum() == 3

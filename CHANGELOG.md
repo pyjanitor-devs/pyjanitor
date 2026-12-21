@@ -4,6 +4,16 @@
 
 -   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #1905 @senanurcetin
 
+## [v0.32.88] - 2026-12-21
+
+-   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
+
+## [v0.32.87] - 2026-12-18
+
+-   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin
+
 ## [v0.32.86] - 2026-12-05
 
 -   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
@@ -790,7 +800,11 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...HEAD
+
+[v0.32.88]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...v0.32.88
+
+[v0.32.87]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...v0.32.87
 
 [v0.32.86]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...v0.32.86
 

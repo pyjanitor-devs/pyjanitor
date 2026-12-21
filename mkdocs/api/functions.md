@@ -33,6 +33,7 @@
         - factorize_columns
         - fill
         - filter
+        - find_header
         - find_replace
         - flag_nulls
         - flag_outliers

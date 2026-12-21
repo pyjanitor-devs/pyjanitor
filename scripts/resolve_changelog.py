@@ -23,6 +23,7 @@ from pathlib import Path
 
 _UNRELEASED = re.compile(r"^## \[Unreleased\]\s*$")
 _SECTION = re.compile(r"^## \[")
+_BULLET = re.compile(r"^-\s")
 
 
 class ChangelogResolveError(ValueError):
@@ -59,6 +60,18 @@ def _trim(lines: list[str]) -> list[str]:
     while last > first and not lines[last - 1].strip():
         last -= 1
     return lines[first:last]
+
+
+def _entries(lines: list[str]) -> list[tuple[str, ...]]:
+    """Group lines into entries: a bullet and the lines that continue it."""
+
+    entries: list[list[str]] = []
+    for line in lines:
+        if _BULLET.match(line) or not entries:
+            entries.append([line])
+        else:
+            entries[-1].append(line)
+    return [tuple(_trim(entry)) for entry in entries if _trim(entry)]
 
 
 def _added_lines(base: list[str], ours: list[str]) -> list[str]:
@@ -108,10 +121,14 @@ def resolve_changelog(base: str, ours: str, theirs: str) -> str:
             "the pull request changed the changelog outside [Unreleased]"
         )
 
-    added = _added_lines(base_body, ours_body)
-    present = {line for line in theirs_body if line.strip()}
-    added = [line for line in added if line not in present or not line.strip()]
-    if not any(line.strip() for line in added):
+    present = set(_entries(theirs_body))
+    added = [
+        line
+        for entry in _entries(_added_lines(base_body, ours_body))
+        if entry not in present
+        for line in entry
+    ]
+    if not added:
         return theirs if theirs.endswith("\n") else theirs + "\n"
 
     inner = _trim(theirs_body)

@@ -97,6 +97,29 @@ def test_is_idempotent():
     assert resolve_changelog(BASE, ours, once) == once
 
 
+def test_multi_line_entry_sharing_lines_with_dev_is_kept_whole():
+    """Drop only a whole duplicate entry, never lines shared with another."""
+
+    fence = "    ```python\n    x()\n    ```"
+    ours = _with_entries(BASE, f"-   [ENH] mine\n{fence}")
+    theirs = _with_entries(BASE, f"-   [ENH] other\n{fence}")
+
+    merged = resolve_changelog(BASE, ours, theirs)
+
+    assert merged == _with_entries(
+        BASE, f"-   [ENH] mine\n{fence}", f"-   [ENH] other\n{fence}"
+    )
+
+
+def test_drops_a_whole_entry_dev_already_has():
+    """Skip an entry that dev already contains, continuation lines included."""
+
+    entry = "-   [ENH] mine\n    continued"
+    ours = _with_entries(BASE, entry)
+
+    assert resolve_changelog(BASE, ours, ours) == ours
+
+
 def test_refuses_edits_outside_unreleased():
     """Do not guess when the PR changed a released section."""
 

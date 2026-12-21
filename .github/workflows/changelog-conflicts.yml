@@ -11,14 +11,24 @@ name: Resolve changelog conflicts
 #
 # Security: the script is copied from dev before any pull request branch is
 # checked out, and only dev's copy is ever run. Pull request code is never
-# executed. Forks are skipped.
+# executed. Forks and draft pull requests are skipped.
 #
-# A push made with the default GITHUB_TOKEN does not start other workflows.
-# To run CI on the merge commit, add a repository secret named
-# CHANGELOG_BOT_TOKEN holding a token that can push to branches.
+# A push made with the default GITHUB_TOKEN does not start other workflows,
+# so a merge commit pushed that way would have no CI checks. The job
+# therefore does nothing until a repository secret named CHANGELOG_BOT_TOKEN
+# holds a token that can push to branches.
+#
+# It also runs after "Auto-release" completes: that workflow pushes the
+# release commit with the default token, which does not trigger `push`, and
+# the release commit is the one that rewrites [Unreleased].
 
 on:
   push:
+    branches:
+      - dev
+  workflow_run:
+    workflows: ["Auto-release"]
+    types: [completed]
     branches:
       - dev
   workflow_dispatch:
@@ -35,21 +45,30 @@ jobs:
   resolve:
     name: Resolve changelog conflicts
     runs-on: ubuntu-latest
+    env:
+      HAS_BOT_TOKEN: ${{ secrets.CHANGELOG_BOT_TOKEN != '' }}
     steps:
+      - name: Require the bot token
+        if: env.HAS_BOT_TOKEN != 'true'
+        run: echo "CHANGELOG_BOT_TOKEN is not set; not resolving conflicts."
+
       - name: Checkout dev
+        if: env.HAS_BOT_TOKEN == 'true'
         uses: actions/checkout@v7
         with:
           ref: dev
           fetch-depth: 0
-          token: ${{ secrets.CHANGELOG_BOT_TOKEN || github.token }}
+          token: ${{ secrets.CHANGELOG_BOT_TOKEN }}
 
       - name: Copy trusted scripts out of the working tree
+        if: env.HAS_BOT_TOKEN == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/trusted"
           cp scripts/resolve_changelog.py scripts/validate_changelog.py \
             "$RUNNER_TEMP/trusted/"
 
       - name: Resolve conflicts on open pull requests
+        if: env.HAS_BOT_TOKEN == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TRUSTED: ${{ runner.temp }}/trusted
@@ -62,12 +81,12 @@ jobs:
 
           gh pr list --base dev --state open --limit 200 \
             --json number,headRefName,headRefOid,isCrossRepository,isDraft \
-            --jq '.[] | select(.isCrossRepository | not)
+            --jq '.[] | select((.isCrossRepository or .isDraft) | not)
                   | "\(.number) \(.headRefName) \(.headRefOid)"' |
           while read -r number branch sha; do
             echo "::group::PR #$number ($branch)"
             git reset --quiet --hard
-            git fetch --quiet origin "$branch" || { echo "fetch failed"; echo "::endgroup::"; continue; }
+            git fetch --quiet origin -- "$branch" || { echo "fetch failed"; echo "::endgroup::"; continue; }
             if [ "$(git rev-parse FETCH_HEAD)" != "$sha" ]; then
               echo "branch moved since the listing; skipping"; echo "::endgroup::"; continue
             fi

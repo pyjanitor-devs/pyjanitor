@@ -293,7 +293,7 @@ Secondly, we ask that you contribute a test case,
 to ensure that the function works as intended.
 Follow the [contribution] docs for further details.
 
-[contribution]: https://pyjanitor-devs.github.io/pyjanitor/contributing.html#unit-test-guidelines
+[contribution]: https://pyjanitor-devs.github.io/pyjanitor/devguide/#write-tests
 
 ### Feature requests
 
@@ -510,6 +510,15 @@ Thanks goes to these wonderful people who have contributed to pyjanitor:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/dylanpulver"><img src="https://avatars.githubusercontent.com/u/35541198?v=4&size=100" width="100px" height="100px" alt="Dylan Pulver"/><br /><sub><b>Dylan Pulver</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=dylanpulver" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Sarra99"><img src="https://avatars.githubusercontent.com/u/66265406?v=4&size=100" width="100px" height="100px" alt="Sarra NEBLI"/><br /><sub><b>Sarra NEBLI</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Sarra99" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/priy-anshugupta"><img src="https://avatars.githubusercontent.com/u/193919269?v=4&size=100" width="100px" height="100px" alt="Priyanshu Gupta"/><br /><sub><b>Priyanshu Gupta</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=priy-anshugupta" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Sabrina-Hassaim"><img src="https://avatars.githubusercontent.com/u/103719402?v=4&size=100" width="100px" height="100px" alt="Sabrina-Hassaim"/><br /><sub><b>Sabrina-Hassaim</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Sabrina-Hassaim" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mayankm00007"><img src="https://avatars.githubusercontent.com/u/226336294?v=4&size=100" width="100px" height="100px" alt="mayankm00007"/><br /><sub><b>mayankm00007</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=mayankm00007" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/cahthuranag"><img src="https://avatars.githubusercontent.com/u/58804605?v=4&size=100" width="100px" height="100px" alt="Chathuranga Basnayaka"/><br /><sub><b>Chathuranga Basnayaka</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=cahthuranag" title="Code">💻</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Psycoder0611"><img src="https://avatars.githubusercontent.com/u/241852331?v=4&size=100" width="100px" height="100px" alt="Trapti Kulshrestha"/><br /><sub><b>Trapti Kulshrestha</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Psycoder0611" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/cpruijsen"><img src="https://avatars.githubusercontent.com/u/3891941?v=4&size=100" width="100px" height="100px" alt="Christopher Pruijsen"/><br /><sub><b>Christopher Pruijsen</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=cpruijsen" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/EnesSoydan"><img src="https://avatars.githubusercontent.com/u/191651630?v=4&size=100" width="100px" height="100px" alt="Burak Enes Soydan"/><br /><sub><b>Burak Enes Soydan</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=EnesSoydan" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Jefferyjia"><img src="https://avatars.githubusercontent.com/u/90028666?v=4&size=100" width="100px" height="100px" alt="Jefferyjia"/><br /><sub><b>Jefferyjia</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=Jefferyjia" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

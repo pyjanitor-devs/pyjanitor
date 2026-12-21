@@ -6,6 +6,7 @@
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
 
 ## [v0.32.87] - 2026-12-18
 

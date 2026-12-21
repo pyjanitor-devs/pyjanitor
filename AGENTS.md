@@ -917,6 +917,137 @@ Series can retain its name and narrow dtype instead.
 output from an array. Test named Series, narrow and nullable dtypes, empty
 inputs, missing values, and extreme tails when replacing distribution APIs.
 
+### [2026-11-11] complete indicator names and falsy column labels
+
+**Context**: Issue #1860. `complete(..., explicit=False)` built its merge
+indicator with `"".join(columns)`, and `expand` treated a falsy Series or
+Index name as missing.
+**Learning**: pandas accepts only a string (or bool) for `merge(indicator=)`.
+A one-column join of the labels is that column, and non-string labels cannot
+be joined. The name has to be checked against the columns of both frames
+passed to merge, without assuming those labels are strings. A missing Series
+or Index name is `None`; `0` and other falsy labels are real names, and the
+cartesian product already keeps scalar labels as column names. Grouped
+`complete` keeps those labels as index names. `merge(on=)` then passes an
+integer name to `get_level_values`, which treats it as a level position, so
+the group key has to be moved into columns with `reset_index` before the merge.
+**Recommendation**: Do not build the indicator by joining labels. Keep the
+`None` check in the Series/Index validator, and cover a one-column
+`explicit=False` fill plus integer labels (scalar and list form).
+
+### [2026-10-31] Frankfurter v2 uses base and quotes
+
+**Context**: Re-enabling `convert_currency` against Frankfurter.
+**Learning**: `api.frankfurter.app` redirects to `api.frankfurter.dev`.
+On v2, `base` and `quotes` select currencies, while `from` and `to` are
+date bounds. Official ECB reference rates are served by
+`/v2/providers/ecb/rates` as a list of `{date, base, quote, rate}`
+objects. Dates before 1999-01-04 return an empty list with HTTP 200.
+A weekend or TARGET holiday returns the previous published observation.
+**Recommendation**: Keep `FRANKFURTER_API_URL` on the ECB provider route,
+parse the v2 list, and honor `JANITOR_CURRENCY_API_URL` only when it is
+an absolute http or https URL. Send currency codes as `base` and
+`quotes`. Cache only dates that are at least seven days old. HRK, RUB, and
+BGN stay valid until the ECB stopped publishing them. List the dataframe
+methods in `__all__` and leave the rate helpers out of that list. The
+Finance API page needs `filters: "public"` for that list to matter.
+
+### [2026-11-06] DataFrame.assign requires string column labels
+
+**Context**: `convert_currency` wrote its result with
+`df.assign(**{name: values})`.
+**Learning**: Keyword assignment requires string keys. Integer labels and
+tuple labels from a `MultiIndex` raise `TypeError: keywords must be strings`.
+A repeated label or a first-level `MultiIndex` key makes `df[label]` return
+a DataFrame. Assigning that to one column name then fails, or overwrites
+every column that shares the label.
+**Recommendation**: Copy the frame and assign with `out[label] = values`.
+Check that `df[label]` is a `Series` first.
+
+### [2026-11-28] Cache a rate only after it can no longer change
+
+**Context**: Review of PR #1845. `fetch_exchange_rate` cached every date
+before the local calendar date.
+**Learning**: The ECB publishes at about 16:00 CET. On a machine whose
+calendar is ahead of the ECB's, "yesterday" can still be unpublished, and
+Frankfurter then returns the older observation. Cached, that stale rate
+served for the life of the process. Comparing the returned row's date with
+the requested date does not help on weekends and holidays, which never
+match.
+**Recommendation**: Cache a rate date only once it is at least
+`RATE_CACHE_LAG_DAYS` (seven) days old. Test with a stub that answers a
+recent date with an older observation first and the real rate second; the
+second call must request again.
+
+### [2026-11-28] A rebase can file changelog entries under a released version
+
+**Context**: Rebasing PR #1845 onto `dev`. Release automation had moved the
+`[Unreleased]` entries beside its bullets into `## [v0.32.76]`.
+**Learning**: Git merged the two sides without a conflict and kept the PR
+bullets after their neighbouring entry. The bullets then sat under a
+released version, and the rebase reported success.
+**Recommendation**: Add bullets directly under `## [Unreleased]`, not after
+a neighbouring entry. After a rebase, check that each PR bullet is still
+under that heading before pushing. CI's `scripts/validate_changelog.py`
+catches the problem, but only after the push.
+
+### [2026-11-28] `__all__` does not hide helpers from an API page
+
+**Context**: Building the docs for PR #1845. The Finance page listed all
+ten rate helpers although `janitor.finance.__all__` names only the methods.
+**Learning**: Each API page sets `filters: ["!^_"]`. A list replaces
+mkdocstrings' default `"public"` filter, and with it the `__all__`
+convention, so every documented function without an underscore is
+rendered. Leaving helpers out of `__all__` then changes nothing on the
+page.
+**Recommendation**: When a module defines `__all__`, give its API page
+`filters: "public"` as a scalar, not a list item, so `__all__` alone
+decides what is documented. Build with `pixi run -e docs build-docs` and
+check `site/api/<module>/index.html` to confirm.
+
+### [2026-11-29] Capture markdownlint stderr and keep vendored skills verbatim
+
+**Context**: Installing a third-party skill under `.agents/skills/`.
+**Learning**: `markdownlint` prints findings to stderr, so a count like
+`markdownlint f.md 2>/dev/null | grep -c error` is always 0. An unknown
+flag makes it print its help text instead of linting. The default rules
+also fail on most existing docs, because no markdownlint config is
+tracked: on this date 73 of 89 tracked Markdown files had findings.
+**Recommendation**: Capture both streams with `2>&1` and compare the
+touched file before and after the edit, instead of requiring a zero
+exit. Copy a skill from a pinned upstream commit without edits, so it
+stays byte-identical, and name that commit in the PR. The upstream
+`LICENSE` sits outside the skill folders, so copy it into each folder
+you vendor. Before committing, confirm that the `trailing-whitespace`,
+`end-of-file-fixer` and `check-yaml` hooks pass on the copied files,
+because those hooks rewrite files in place.
+
+### [2026-11-29] Commit in the maintainer's name only
+
+**Context**: Agent commits on a PR branch carried a `Co-authored-by`
+trailer for the agent, copied from the trailers that other tools left on
+`dev`.
+**Learning**: The maintainer does not want that trailer. The Claude,
+Cursor and Copilot trailers on `dev` come from other tools, and they are
+not a convention to copy.
+**Recommendation**: Commit with the configured git author only, and add no
+`Co-authored-by` trailer for the agent.
+
+### [2026-11-29] Never run uv inside this repository
+
+**Context**: `uv run` with a script path that did not exist, run from
+the repository root.
+**Learning**: `uv run` then fell back to project mode. It created a
+`.venv` and a `pyjanitor.egg-info/`, and it rewrote `uv.lock` without a
+warning. An outdated local `uv` writes an older lock format than the
+committed lock. A current `uv` would change the content too, because on
+this date `uv.lock` lagged `pyproject.toml`: it held version 0.32.56 and
+`janitor-rs` 0.6.5.
+**Recommendation**: Run Python through `pixi run`, and run `uv run` only
+from outside the repository, with a path that exists. After any `uv`
+command, look for `.venv`, `pyjanitor.egg-info/` and a changed `uv.lock`
+with `git status --short --ignored`, and restore them.
+
 ## Version History
 
 - **2025-12-19**: Initial comprehensive AGENTS.md with self-improvement protocol

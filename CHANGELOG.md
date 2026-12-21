@@ -3,6 +3,47 @@
 ## [Unreleased]
 
 -   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign`, and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku
+-   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+
+## [v0.32.87] - 2026-12-18
+
+-   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin
+
+## [v0.32.86] - 2026-12-05
+
+-   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
+-   [BUG] `filter_date` no longer mutates the original DataFrame (the column dtype conversion now happens on a copy), and no longer raises `TypeError` when called without any filter criteria. - Issue #1885, PR #1886 @Jefferyjia
+
+## [v0.32.85] - 2026-12-04
+
+-   [ENH] Add `flag_outliers` to flag numeric outliers. The default threshold is 1.5 for the IQR method and 3 for the Z-score method. Missing values are ignored when computing the cutoff and are never flagged. - PR #1835 @Psycoder0611
+
+## [v0.32.84] - 2026-12-03
+
+-   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
+
+## [v0.32.83] - 2026-12-03
+
+-   [BUG] Materialize generator column names in check_column - PR #1717 @cpruijsen
+
+## [v0.32.82] - 2026-11-29
+
+-   [ENH] Re-enable `convert_currency` with keyless ECB reference rates from Frankfurter. `from_currency` is sent as the base, a new column is named from the source column, and an absolute http(s) `JANITOR_CURRENCY_API_URL` can replace the endpoint. The latest rate and dates less than seven days old are requested every time; older dates are cached. A `column_name` that selects more than one column raises `ValueError`. HRK, RUB, and BGN still convert on dates the ECB published them, and raise `ValueError` after they stopped. Based on work by @cahthuranag (#1836). - Issue #829 - PR #1845 @ericmjl
+-   [DEPR] `convert_currency`'s `api_key` argument is deprecated, ignored, and will be removed. Passing it by keyword emits `FutureWarning`. Passing it as the first positional argument raises `TypeError`. - PR #1845 @ericmjl
+
+## [v0.32.81] - 2026-11-22
+
+-   [ENH] Add `read_archive` to read supported files from zip and tar archives with pandas or polars. Keyword arguments are passed through, and omitting `filenames` returns a dictionary of DataFrames. Based on work by @Sabrina-Hassaim in #1440. - Issue #1171, PR #1833 @ericmjl
+
+## [v0.32.80] - 2026-11-19
+
+-   [BUG] Validate `coalesce`'s `default_value` when it is falsy, so invalid values
+    such as `{}` raise `TypeError`. - Issue #1864, PR #1865 @mayankm00007
+
+## [v0.32.79] - 2026-11-17
+
+-   [BUG] `complete` accepts a one-column frame with `explicit=False`, and `complete` and `expand` accept non-string column labels such as integers, including on grouped frames. - Issue #1860, PR #1861 @ericmjl
 
 ## [v0.32.78] - 2026-11-14
 
@@ -755,7 +796,25 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.78...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...HEAD
+
+[v0.32.87]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...v0.32.87
+
+[v0.32.86]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...v0.32.86
+
+[v0.32.85]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...v0.32.85
+
+[v0.32.84]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...v0.32.84
+
+[v0.32.83]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...v0.32.83
+
+[v0.32.82]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.81...v0.32.82
+
+[v0.32.81]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.80...v0.32.81
+
+[v0.32.80]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.79...v0.32.80
+
+[v0.32.79]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.78...v0.32.79
 
 [v0.32.78]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.77...v0.32.78
 

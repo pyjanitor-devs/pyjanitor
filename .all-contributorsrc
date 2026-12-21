@@ -1301,6 +1301,69 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "Sabrina-Hassaim",
+      "name": "Sabrina-Hassaim",
+      "avatar_url": "https://avatars.githubusercontent.com/u/103719402?v=4",
+      "profile": "https://github.com/Sabrina-Hassaim",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "mayankm00007",
+      "name": "mayankm00007",
+      "avatar_url": "https://avatars.githubusercontent.com/u/226336294?v=4",
+      "profile": "https://github.com/mayankm00007",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "cahthuranag",
+      "name": "Chathuranga Basnayaka",
+      "avatar_url": "https://avatars.githubusercontent.com/u/58804605?v=4",
+      "profile": "https://github.com/cahthuranag",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Psycoder0611",
+      "name": "Trapti Kulshrestha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/241852331?v=4",
+      "profile": "https://github.com/Psycoder0611",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "cpruijsen",
+      "name": "Christopher Pruijsen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3891941?v=4",
+      "profile": "https://github.com/cpruijsen",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "EnesSoydan",
+      "name": "Burak Enes Soydan",
+      "avatar_url": "https://avatars.githubusercontent.com/u/191651630?v=4",
+      "profile": "https://github.com/EnesSoydan",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Jefferyjia",
+      "name": "Jefferyjia",
+      "avatar_url": "https://avatars.githubusercontent.com/u/90028666?v=4",
+      "profile": "https://github.com/Jefferyjia",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "badgeTemplate": "<img alt=\"All Contributors: {{contributorCount}}\" src=\"https://img.shields.io/github/all-contributors/{{projectOwner}}/{{projectName}}?color=ee8449&style=flat-square\">",

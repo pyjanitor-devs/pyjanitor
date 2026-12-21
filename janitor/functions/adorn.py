@@ -163,6 +163,9 @@ def adorn_totals(
 
     df = df.copy()
 
+    # Read the totals of an earlier call now: pd.concat below drops df.attrs.
+    totals = dict(df.attrs.get("_totals", {}))
+
     # Store original counts in attrs for adorn_ns to use later
     if "_original_counts" not in df.attrs:
         df.attrs["_original_counts"] = df.copy()
@@ -198,7 +201,6 @@ def adorn_totals(
 
     # Record the totals that were added, so that adorn_percentages
     # can leave them out of the denominator (as R janitor does).
-    totals = dict(df.attrs.get("_totals", {}))
     if where in ("row", "both"):
         totals["row"] = name
     if where in ("col", "both"):

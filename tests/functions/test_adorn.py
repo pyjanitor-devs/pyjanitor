@@ -165,6 +165,18 @@ def test_adorn_percentages_after_adorn_totals(simple_df, where, denominator):
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize("order", [("col", "row"), ("row", "col")])
+@pytest.mark.parametrize("denominator", ["row", "col", "all"])
+def test_adorn_percentages_after_chained_adorn_totals(simple_df, order, denominator):
+    """Adding the totals in two calls gives the same result as "both"."""
+    first, second = order
+    chained = simple_df.adorn_totals(first).adorn_totals(second)
+    result = chained.adorn_percentages(denominator)
+    expected = simple_df.adorn_totals("both").adorn_percentages(denominator)
+    pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+
+
+@pytest.mark.functions
 def test_adorn_percentages_ignores_totals_row_removed_by_filtering(simple_df):
     """A Total row that was dropped is not treated as a totals row."""
     totals = simple_df.adorn_totals("row")

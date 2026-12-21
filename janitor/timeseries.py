@@ -100,6 +100,10 @@ def fill_missing_timestamps(
         grid are dropped, not moved. `DataFrame.resample` snaps
         them to the grid instead, but it needs an aggregation.
 
+        This function drops the name of the index, because it reindexes
+        onto a fresh `pd.date_range`. `asfreq` keeps the name. With
+        `reindex`, pass `name=df.index.name` to `pd.date_range` to keep it.
+
     Args:
         df: DataFrame which needs to be tested for missing timestamps
         frequency: Sampling frequency of the data.

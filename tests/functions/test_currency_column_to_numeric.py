@@ -55,6 +55,26 @@ def test_accounting_style_with_dollar_sign():
 
 
 @pytest.mark.functions
+def test_accounting_style_space_after_symbol():
+    """Accounting style removes spaces between the symbol and the number."""
+    df = pd.DataFrame(
+        {"amount": ["($ 12.12)", "$ 1,000", "( 5 )", "(\u20ac\u00a050.25)"]}
+    )
+    result = df.currency_column_to_numeric("amount", cleaning_style="accounting")
+    expected = pd.DataFrame({"amount": [-12.12, 1000.0, -5.0, -50.25]})
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+def test_accounting_style_empty_string_is_nan():
+    """Accounting style keeps empty strings and missing values as NaN."""
+    df = pd.DataFrame({"amount": ["", "   ", "$24.56", None, "-"]})
+    result = df.currency_column_to_numeric("amount", cleaning_style="accounting")
+    expected = pd.DataFrame({"amount": [np.nan, np.nan, 24.56, np.nan, 0.0]})
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
 def test_accounting_style_with_various_currency_symbols():
     """Test accounting style handles various currency symbols.
 

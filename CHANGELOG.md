@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `currency_column_to_numeric` with `cleaning_style="accounting"` now returns `NaN` for empty strings instead of raising `ValueError`, and accepts spaces between the currency symbol and the number, as in `"($ 12.12)"`. - PR #1903 @senanurcetin
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
 -   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
 
 ## [v0.32.87] - 2026-12-18

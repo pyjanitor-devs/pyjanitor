@@ -7,17 +7,32 @@ import pandas as pd
 import pandas_flavor as pf
 
 from .errors import JanitorError
-from .utils import check
+from .utils import check, refactored_function
 
 
 @pf.register_dataframe_method
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.DataFrame.asfreq` or `pd.DataFrame.reindex` "
+        "with `pd.date_range` instead."
+    )
+)
 def fill_missing_timestamps(
     df: pd.DataFrame,
     frequency: str,
     first_time_stamp: pd.Timestamp = None,
     last_time_stamp: pd.Timestamp = None,
 ) -> pd.DataFrame:
-    """Fills a DataFrame with missing timestamps based on a defined frequency.
+    """
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.DataFrame.asfreq` or `pd.DataFrame.reindex` with
+        `pd.date_range` instead. See the examples below.
+
+    Fills a DataFrame with missing timestamps based on a defined frequency.
 
     If timestamps are missing, this function will re-index the DataFrame.
     If timestamps are not missing, then the function will return the DataFrame
@@ -41,6 +56,54 @@ def fill_missing_timestamps(
         ...     frequency="1h"
         ... )  # doctest: +SKIP
 
+        The same result in plain pandas, which is what to use going forward.
+
+        >>> index = pd.to_datetime(
+        ...     ["2020-01-01 00:00", "2020-01-01 01:00", "2020-01-01 04:00"]
+        ... )
+        >>> df = pd.DataFrame({"v": [1.0, 2.0, 3.0]}, index=index)
+
+        With no bounds, `asfreq` fills the gaps between the first
+        and last timestamp:
+
+        >>> df.asfreq("1h")
+                               v
+        2020-01-01 00:00:00  1.0
+        2020-01-01 01:00:00  2.0
+        2020-01-01 02:00:00  NaN
+        2020-01-01 03:00:00  NaN
+        2020-01-01 04:00:00  3.0
+
+        `first_time_stamp` and `last_time_stamp` map to `pd.date_range`
+        and `reindex`; this is also the only case `asfreq` cannot cover:
+
+        >>> grid = pd.date_range("2019-12-31 23:00", "2020-01-01 05:00", freq="1h")
+        >>> df.reindex(grid)
+                               v
+        2019-12-31 23:00:00  NaN
+        2020-01-01 00:00:00  1.0
+        2020-01-01 01:00:00  2.0
+        2020-01-01 02:00:00  NaN
+        2020-01-01 03:00:00  NaN
+        2020-01-01 04:00:00  3.0
+        2020-01-01 05:00:00  NaN
+
+        To list only the missing timestamps:
+
+        >>> df.asfreq("1h").index.difference(df.index).strftime("%H:%M").tolist()
+        ['02:00', '03:00']
+
+    !!!note
+
+        `reindex` and `asfreq` keep only the rows that lie on the
+        frequency grid, as does this function. Timestamps that are off the
+        grid are dropped, not moved. `DataFrame.resample` snaps
+        them to the grid instead, but it needs an aggregation.
+
+        This function drops the name of the index, because it reindexes
+        onto a fresh `pd.date_range`. `asfreq` keeps the name. With
+        `reindex`, pass `name=df.index.name` to `pd.date_range` to keep it.
+
     Args:
         df: DataFrame which needs to be tested for missing timestamps
         frequency: Sampling frequency of the data.
@@ -57,6 +120,16 @@ def fill_missing_timestamps(
     Returns:
         DataFrame that has a complete set of contiguous datetimes.
     """
+    return _fill_missing_timestamps(df, frequency, first_time_stamp, last_time_stamp)
+
+
+def _fill_missing_timestamps(
+    df: pd.DataFrame,
+    frequency: str,
+    first_time_stamp: pd.Timestamp = None,
+    last_time_stamp: pd.Timestamp = None,
+) -> pd.DataFrame:
+    """Implementation of `fill_missing_timestamps`, without the warning."""
     # Check all the inputs are the correct data type
     check("frequency", frequency, [str])
     check("first_time_stamp", first_time_stamp, [pd.Timestamp, type(None)])
@@ -93,8 +166,8 @@ def _get_missing_timestamps(
     this function will return those missing timestamps from the
     expected DataFrame.
     """
-    expected_df = df.fill_missing_timestamps(
-        frequency, first_time_stamp, last_time_stamp
+    expected_df = _fill_missing_timestamps(
+        df, frequency, first_time_stamp, last_time_stamp
     )
 
     missing_timestamps = expected_df.index.difference(df.index)

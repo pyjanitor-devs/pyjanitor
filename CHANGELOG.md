@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [INF] Add `scripts/resolve_changelog.py` and a `Resolve changelog conflicts` workflow that merges `dev` into open same-repository pull request branches whose only conflict is `CHANGELOG.md`, re-inserting the pull request's entries under `[Unreleased]`. Other conflicts are left untouched. - PR #PRNUM @samukweku
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

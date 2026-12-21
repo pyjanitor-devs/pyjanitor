@@ -78,6 +78,24 @@ def test_filter_different_date_format(date_dataframe):
     assert df.shape[0] == 2
 
 
+def test_filter_date_does_not_mutate_original(date_dataframe):
+    df = date_dataframe
+    original = df.copy()
+    df.filter_date(column_name="DATE", years=[2020])
+
+    pd.testing.assert_frame_equal(df, original)
+
+
+def test_filter_date_no_criteria_returns_all_rows(date_dataframe):
+    df = date_dataframe
+    original = df.copy()
+    result = df.filter_date(column_name="DATE")
+
+    assert result.shape[0] == df.shape[0]
+    assert pd.api.types.is_datetime64_any_dtype(result.DATE)
+    pd.testing.assert_frame_equal(df, original)
+
+
 def test_column_date_options(date_dataframe):
     end_date = "01/29/19"
     column_date_options = {"dayfirst": True}

@@ -25,7 +25,7 @@ jobs:
   require-changelog-entry:
     name: Require a changelog entry
     if: >-
-      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       !contains(github.event.pull_request.labels.*.name, 'skip-changelog')
     runs-on: ubuntu-latest
     steps:
@@ -39,6 +39,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      # On pull_request events the checkout is the merge commit of the PR into
+      # dev, so HEAD^1 is the dev tip and HEAD^1..HEAD is the whole PR diff,
+      # not only its latest commit.
       - name: Require a changelog entry under [Unreleased]
         run: |
           python scripts/validate_changelog.py \

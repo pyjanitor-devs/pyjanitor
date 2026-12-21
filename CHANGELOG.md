@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Add guidance to `DataFrameGroupBy.assign` on when it helps and when plain pandas is enough, with examples. - PR #1846 @samukweku
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

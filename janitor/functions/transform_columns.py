@@ -54,8 +54,13 @@ def transform_column(
         frame as it is at that step:
 
         - Element-wise: `df.assign(a=pd.col("a").map(function))`
-        - Column-wise: `df.assign(a=function(pd.col("a")))`
+        - Column-wise: `df.assign(a=pd.col("a").pipe(function))`
         - New column: `df.assign(new=pd.col("a").map(function))`
+
+        For a column-wise function, use `.pipe`. `function(pd.col("a"))`
+        works only when `function` accepts an expression, as a NumPy ufunc
+        such as `np.log10` does; `pd.to_datetime(pd.col("a"))` raises
+        `TypeError`.
 
         What `transform_column` adds is a check: it raises if
         `dest_column_name` is a different column that already exists, instead
@@ -99,7 +104,6 @@ def transform_column(
         1  3  pyjan
         2  4  grape
 
-    Examples:
         The same results with plain pandas.
 
         >>> df.assign(a=pd.col("a").map(lambda x: x**2 - 1))
@@ -117,6 +121,19 @@ def transform_column(
         0  2        area      4
         1  3   pyjanitor      9
         2  4  grapefruit     10
+
+        A column-wise function that needs a real Series, such as
+        `pd.to_datetime`, goes through `.pipe`:
+
+        >>> dates = pd.DataFrame({"d": ["2020-01-01", "2021-02-03"]})
+        >>> dates.transform_column("d", pd.to_datetime, elementwise=False)
+                   d
+        0 2020-01-01
+        1 2021-02-03
+        >>> dates.assign(d=pd.col("d").pipe(pd.to_datetime))
+                   d
+        0 2020-01-01
+        1 2021-02-03
 
     Args:
         df: A pandas DataFrame.
@@ -189,8 +206,9 @@ def transform_columns(
         - With a suffix:
           `df.assign(**{c + suffix: pd.col(c).map(function) for c in cols})`
         - With a mapping: use `new_column_names.get(c, c)` as the key.
-        - Column-wise: `function(pd.col(c))` in place of
-          `pd.col(c).map(function)`.
+        - Column-wise: `pd.col(c).pipe(function)` in place of
+          `pd.col(c).map(function)`. Avoid `function(pd.col(c))`; it works
+          only for functions that accept an expression, such as `np.log10`.
 
         What `transform_columns` adds is a check: it raises if a new column
         name is a different column that already exists, instead of
@@ -240,7 +258,6 @@ def transform_columns(
         1    10     6   2.0    1.000000
         2    15     9   3.0    1.176091
 
-    Examples:
         The same results with plain pandas.
 
         >>> cols = ["col1", "col2", "col3"]

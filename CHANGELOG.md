@@ -9,6 +9,7 @@
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [INF] Fail pull-request checks when a PR adds no `CHANGELOG.md` entry under `[Unreleased]`, with a `skip-changelog` label and dependabot exempt. - PR #1849 @samukweku
 
 ## [v0.32.87] - 2026-12-18
 

@@ -258,7 +258,8 @@ def _as_categorical_checks(df: pd.DataFrame, **kwargs) -> dict:
 
         elif isinstance(value, str):
             category_order_types = {ent.value for ent in _CategoryOrder}
-            if value.lower() not in category_order_types:
+            value = value.lower()
+            if value not in category_order_types:
                 raise ValueError("Argument should be one of 'appearance' or 'sort'.")
 
         categories_dict[column_name] = value

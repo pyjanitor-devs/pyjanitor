@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [TST] Cover repeat runs of `remove_empty`: a second pass leaves the remaining values and labels unchanged, for both `reset_index=True` and `reset_index=False`. - Issue #1901 @vinay121314
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376

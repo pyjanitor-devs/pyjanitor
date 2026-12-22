@@ -4,7 +4,7 @@ import inspect
 import os
 import subprocess
 import warnings
-from collections import defaultdict
+from collections import Counter, defaultdict
 from glob import glob
 from io import StringIO
 from itertools import chain
@@ -95,6 +95,7 @@ def read_csvs(
         JanitorError: If length of `files_path` is `0`.
         ValueError: If no CSV files exist in `files_path`.
         ValueError: If columns in input CSV files do not match.
+        ValueError: If `separate_df=True` and several files have the same name.
 
     Returns:
         DataFrame of concatenated DataFrames or dictionary of DataFrames.
@@ -105,34 +106,37 @@ def read_csvs(
     if not files_path:
         raise JanitorError("0 length `files_path` provided")
 
-    # Read the csv files
     # String to file/folder or file pattern provided
     if isinstance(files_path, str):
-        dfs_dict = {
-            os.path.basename(f): pd.read_csv(f, **kwargs) for f in glob(files_path)
-        }
+        paths = glob(files_path)
     # Iterable of file paths provided
     else:
-        dfs_dict = {os.path.basename(f): pd.read_csv(f, **kwargs) for f in files_path}
+        paths = list(files_path)
+    # Files in different folders can have the same name
+    names = [os.path.basename(path) for path in paths]
+    repeated = [name for name, count in Counter(names).items() if count > 1]
+    if separate_df and repeated:
+        raise ValueError(
+            "The dictionary of DataFrames is keyed by file name, "
+            f"but several files are named {', '.join(map(repr, repeated))}."
+        )
+    # Read the csv files
+    dfs = [pd.read_csv(path, **kwargs) for path in paths]
     # Check if dataframes have been read
-    if not dfs_dict:
+    if not dfs:
         raise ValueError("No CSV files to read with the given `files_path`")
     # Concatenate the dataframes if requested (default)
-    col_names = list(dfs_dict.values())[0].columns  # noqa: PD011
+    col_names = dfs[0].columns
     if not separate_df:
         # If columns do not match raise an error
-        for df in dfs_dict.values():  # noqa: PD011
+        for df in dfs:
             if not all(df.columns == col_names):
                 raise ValueError(
                     "Columns in input CSV files do not match."
                     "Files cannot be concatenated."
                 )
-        return pd.concat(
-            list(dfs_dict.values()),
-            ignore_index=True,
-            sort=False,  # noqa: PD011
-        )
-    return dfs_dict
+        return pd.concat(dfs, ignore_index=True, sort=False)
+    return dict(zip(names, dfs))
 
 
 def read_commandline(cmd: str, engine: str = "pandas", **kwargs: Any) -> Mapping:

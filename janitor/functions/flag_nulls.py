@@ -81,7 +81,10 @@ def flag_nulls(
     # This algorithm works best for n_rows >> n_cols. See issue #501
     null_array = np.zeros(len(df))
     for col in columns:
-        null_array = np.logical_or(null_array, pd.isna(df[col]))
+        missing = pd.isna(df[col])
+        if missing.ndim == 2:
+            missing = missing.any(axis=1)
+        null_array = np.logical_or(null_array, missing)
 
     df = df.copy()
     df[column_name] = null_array.astype(int)

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
 -   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
 
 ## [v0.32.88] - 2026-12-21

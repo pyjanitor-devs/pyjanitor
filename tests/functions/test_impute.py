@@ -1,5 +1,7 @@
 """Tests for the `impute` functions"""
 
+import numpy as np
+import pandas as pd
 import pytest
 from pandas.testing import assert_frame_equal
 
@@ -38,6 +40,14 @@ def test_impute_statistical(missingdata_df, statistic, expected):
     """Check if imputing via statistic_column_name works correctly."""
     df = missingdata_df.impute("a", statistic_column_name=statistic)
     assert set(df["a"]) == expected
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("statistic", ["mean", "mode", "max"])
+def test_impute_statistical_all_missing(statistic):
+    """Check that a column without any values is left as is."""
+    df = pd.DataFrame({"a": [np.nan, np.nan]})
+    assert_frame_equal(df.impute("a", statistic_column_name=statistic), df)
 
 
 @pytest.mark.functions

@@ -41,3 +41,45 @@ def test_reset_index_false():
         df.notna().any(axis=1).to_numpy().nonzero()[0],
         df_nonempty.index.to_numpy(),
     )
+
+
+@pytest.mark.functions
+def test_remove_empty_idempotent_reset_index():
+    """A second remove_empty() pass leaves the result unchanged.
+
+    With ``reset_index=True`` (the default), once the empty rows and
+    columns have been dropped, running ``remove_empty()`` again should
+    return an identical frame. This matters when a notebook cell is
+    rerun.
+    """
+    df = pd.DataFrame(
+        {
+            "a": [1.0, np.nan, 2.0],
+            "b": [3.0, np.nan, 4.0],
+            "c": [np.nan, np.nan, np.nan],
+        }
+    )
+    once = df.remove_empty()
+    twice = once.remove_empty()
+    pd.testing.assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_remove_empty_idempotent_reset_index_false():
+    """A second remove_empty() pass preserves values and labels.
+
+    With ``reset_index=False`` a second pass should leave both the
+    remaining values and the original row labels unchanged.
+    """
+    df = pd.DataFrame(
+        {
+            "a": [1.0, np.nan, 2.0],
+            "b": [3.0, np.nan, 4.0],
+            "c": [np.nan, np.nan, np.nan],
+        }
+    )
+    once = df.remove_empty(reset_index=False)
+    twice = once.remove_empty(reset_index=False)
+    pd.testing.assert_frame_equal(once, twice)
+    # The original row labels (0 and 2) survive the repeat run.
+    assert np.array_equal(twice.index.to_numpy(), np.array([0, 2]))

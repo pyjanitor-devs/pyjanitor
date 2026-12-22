@@ -64,9 +64,7 @@ def test_drop_constant_columns_mixed_missing_sentinels():
     df = pd.DataFrame(
         {
             "all_missing": pd.Series([None, float("nan"), pd.NA], dtype=object),
-            "value_with_missing": pd.Series(
-                ["A", None, float("nan")], dtype=object
-            ),
+            "value_with_missing": pd.Series(["A", None, float("nan")], dtype=object),
             "constant": [1, 1, 1],
             "varying": [1, 2, 3],
         }
@@ -113,3 +111,38 @@ def test_drop_constant_columns_object_null_semantics(values, retain_object_colum
     assert_frame_equal(df.drop_constant_columns(), expected)
     assert_frame_equal(df, original)
 
+
+@pytest.mark.functions
+def test_drop_constant_columns_idempotent():
+    """Repeated execution should preserve the result."""
+    df = pd.DataFrame(
+        {
+            "constant": [1, 1, 1],
+            "varying": [10, 20, 30],
+            "all_missing": [float("nan")] * 3,
+            "partly_missing": [5, None, 5],
+        }
+    )
+
+    first = df.drop_constant_columns()
+    second = first.drop_constant_columns()
+
+    assert_frame_equal(first, df[["varying", "partly_missing"]])
+    assert_frame_equal(second, first)
+
+
+@pytest.mark.functions
+def test_drop_constant_columns_idempotent_all_constant():
+    """Repeated execution should preserve a zero-column DataFrame."""
+    df = pd.DataFrame(
+        {
+            "A": [1, 1, 1],
+            "B": [5, 5, 5],
+        }
+    )
+
+    first = df.drop_constant_columns()
+    second = first.drop_constant_columns()
+
+    assert_frame_equal(first, df.iloc[:, :0])
+    assert_frame_equal(second, first)

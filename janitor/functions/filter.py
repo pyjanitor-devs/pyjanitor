@@ -31,7 +31,7 @@ def filter_string(
     It is meant to be the method-chaining equivalent of the following:
 
     ```python
-    df = df[df[column_name].str.contains(search_string)]]
+    df = df[df[column_name].str.contains(search_string)]
     ```
 
     This method does not mutate the original DataFrame.
@@ -257,7 +257,9 @@ def filter_date(
             found [here](http://strftime.org/).
 
     Returns:
-        A filtered pandas DataFrame.
+        A filtered pandas DataFrame. If no filter criteria are provided, all
+        rows are returned, with `column_name` cast to a Timestamp. The
+        original DataFrame is not modified.
     """  # noqa: E501
 
     def _date_filter_conditions(conditions):
@@ -266,6 +268,7 @@ def filter_date(
 
     if column_date_options is None:
         column_date_options = {}
+    df = df.copy()
     df[column_name] = pd.to_datetime(df[column_name], **column_date_options)
 
     _filter_list = []
@@ -292,6 +295,9 @@ def filter_date(
             f"Your start date of {start_date} is after your end date of "
             f"{end_date}. Is this intended?"
         )
+
+    if not _filter_list:
+        return df
 
     return df.loc[_date_filter_conditions(_filter_list), :]
 

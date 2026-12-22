@@ -1328,6 +1328,69 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "Psycoder0611",
+      "name": "Trapti Kulshrestha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/241852331?v=4",
+      "profile": "https://github.com/Psycoder0611",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "cpruijsen",
+      "name": "Christopher Pruijsen",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3891941?v=4",
+      "profile": "https://github.com/cpruijsen",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "EnesSoydan",
+      "name": "Burak Enes Soydan",
+      "avatar_url": "https://avatars.githubusercontent.com/u/191651630?v=4",
+      "profile": "https://github.com/EnesSoydan",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Jefferyjia",
+      "name": "Jefferyjia",
+      "avatar_url": "https://avatars.githubusercontent.com/u/90028666?v=4",
+      "profile": "https://github.com/Jefferyjia",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "2000gautammehta-cell",
+      "name": "2000gautammehta-cell",
+      "avatar_url": "https://avatars.githubusercontent.com/u/343468083?v=4",
+      "profile": "https://github.com/2000gautammehta-cell",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "teeps-heisenberg",
+      "name": "Abdullah Malik",
+      "avatar_url": "https://avatars.githubusercontent.com/u/78163416?v=4",
+      "profile": "https://github.com/teeps-heisenberg",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "kk376",
+      "name": "Kushagra Kumar",
+      "avatar_url": "https://avatars.githubusercontent.com/u/38453569?v=4",
+      "profile": "https://github.com/kk376",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "badgeTemplate": "<img alt=\"All Contributors: {{contributorCount}}\" src=\"https://img.shields.io/github/all-contributors/{{projectOwner}}/{{projectName}}?color=ee8449&style=flat-square\">",

@@ -4,6 +4,33 @@
 
 -   [BUG] `deconcatenate_column` splits a string column whose first value is missing, instead of leaving it unsplit or raising a shape error. Passing the wrong number of `new_column_names` raises the documented `JanitorError` instead of a `TypeError`. - PR #1880 @tushar-mahalya
 
+## [v0.32.88] - 2026-12-21
+
+-   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
+-   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
+
+## [v0.32.87] - 2026-12-18
+
+-   [BUG] `Series.z_score` returns a Series of zeros (keeping the index and missing values) for a constant Series instead of the integer `0`, and saves `mean` and `std` in `moments_dict` in that case too. - Issue #1906, PR #1907 @senanurcetin
+
+## [v0.32.86] - 2026-12-05
+
+-   [INF] Add four agent skills from Matt Pocock's `mattpocock/skills` under `.agents/skills`: `improve-codebase-architecture` and the three skills it calls, `codebase-design`, `domain-modeling`, and `grilling`. Each folder is unchanged from upstream commit `bbadaa63` and carries the upstream MIT `LICENSE`. - PR #1884 @ericmjl
+-   [BUG] `filter_date` no longer mutates the original DataFrame (the column dtype conversion now happens on a copy), and no longer raises `TypeError` when called without any filter criteria. - Issue #1885, PR #1886 @Jefferyjia
+
+## [v0.32.85] - 2026-12-04
+
+-   [ENH] Add `flag_outliers` to flag numeric outliers. The default threshold is 1.5 for the IQR method and 3 for the Z-score method. Missing values are ignored when computing the cutoff and are never flagged. - PR #1835 @Psycoder0611
+
+## [v0.32.84] - 2026-12-03
+
+-   [BUG] `currency_column_to_numeric` keeps missing values (`NaN`, `None`, `pd.NA`) as `NaN` in the default cleaning style instead of raising `TypeError`. - Issue #1866, PR #1867 @EnesSoydan
+
+## [v0.32.83] - 2026-12-03
+
+-   [BUG] Materialize generator column names in check_column - PR #1717 @cpruijsen
+
 ## [v0.32.82] - 2026-11-29
 
 -   [ENH] Re-enable `convert_currency` with keyless ECB reference rates from Frankfurter. `from_currency` is sent as the base, a new column is named from the source column, and an absolute http(s) `JANITOR_CURRENCY_API_URL` can replace the endpoint. The latest rate and dates less than seven days old are requested every time; older dates are cached. A `column_name` that selects more than one column raises `ValueError`. HRK, RUB, and BGN still convert on dates the ECB published them, and raise `ValueError` after they stopped. Based on work by @cahthuranag (#1836). - Issue #829 - PR #1845 @ericmjl
@@ -773,7 +800,19 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...HEAD
+
+[v0.32.88]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...v0.32.88
+
+[v0.32.87]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.86...v0.32.87
+
+[v0.32.86]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.85...v0.32.86
+
+[v0.32.85]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.84...v0.32.85
+
+[v0.32.84]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.83...v0.32.84
+
+[v0.32.83]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.82...v0.32.83
 
 [v0.32.82]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.81...v0.32.82
 

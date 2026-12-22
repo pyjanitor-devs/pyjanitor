@@ -273,6 +273,21 @@ def test_all_cat_None_2(df):
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize(
+    "order, expected",
+    [("SORT", ["a", "b", "c"]), ("Appearance", ["b", "a", "c"])],
+)
+def test_order_ignores_case(order, expected):
+    """
+    Test output if the case of `sort` or `appearance` differs.
+    """
+    df = pd.DataFrame({"names": ["b", "a", "c"]})
+    result = df.encode_categorical(names=order)
+    assert result["names"].cat.categories.tolist() == expected
+    assert result["names"].cat.ordered
+
+
+@pytest.mark.functions
 @given(df=categoricaldf_strategy())
 @settings(deadline=None)
 def test_all_cat_not_None(df):

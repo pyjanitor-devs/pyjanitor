@@ -1,0 +1,128 @@
+name: Resolve changelog conflicts
+
+# Every pull request adds its entry under [Unreleased], and each release
+# rewrites that spot, so open pull requests conflict in CHANGELOG.md after
+# every merge to dev. This workflow merges dev into each open pull request
+# branch of this repository whose only conflict is CHANGELOG.md, resolves that
+# conflict with scripts/resolve_changelog.py, and pushes the merge commit.
+#
+# Pull requests with any other conflict, or whose changelog changes the script
+# cannot resolve by adding lines under [Unreleased], are left untouched.
+#
+# Security: the script is copied from dev before any pull request branch is
+# checked out, and only dev's copy is ever run. Pull request code is never
+# executed. Forks and draft pull requests are skipped.
+#
+# A push made with the default GITHUB_TOKEN does not start other workflows,
+# so a merge commit pushed that way would have no CI checks. The job
+# therefore does nothing until a repository secret named CHANGELOG_BOT_TOKEN
+# holds a token that can push to branches.
+#
+# It also runs after "Auto-release" completes: that workflow pushes the
+# release commit with the default token, which does not trigger `push`, and
+# the release commit is the one that rewrites [Unreleased].
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_run:
+    workflows: ["Auto-release"]
+    types: [completed]
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: changelog-conflicts
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve changelog conflicts
+    runs-on: ubuntu-latest
+    env:
+      HAS_BOT_TOKEN: ${{ secrets.CHANGELOG_BOT_TOKEN != '' }}
+    steps:
+      - name: Require the bot token
+        if: env.HAS_BOT_TOKEN != 'true'
+        run: echo "CHANGELOG_BOT_TOKEN is not set; not resolving conflicts."
+
+      - name: Checkout dev
+        if: env.HAS_BOT_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+          token: ${{ secrets.CHANGELOG_BOT_TOKEN }}
+
+      - name: Copy trusted scripts out of the working tree
+        if: env.HAS_BOT_TOKEN == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/trusted"
+          cp scripts/resolve_changelog.py scripts/validate_changelog.py \
+            "$RUNNER_TEMP/trusted/"
+
+      - name: Resolve conflicts on open pull requests
+        if: env.HAS_BOT_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRUSTED: ${{ runner.temp }}/trusted
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet origin dev
+          git checkout --quiet --detach origin/dev
+
+          gh pr list --base dev --state open --limit 200 \
+            --json number,headRefName,headRefOid,isCrossRepository,isDraft \
+            --jq '.[] | select((.isCrossRepository or .isDraft) | not)
+                  | "\(.number) \(.headRefName) \(.headRefOid)"' |
+          while read -r number branch sha; do
+            echo "::group::PR #$number ($branch)"
+            git reset --quiet --hard
+            git fetch --quiet origin -- "$branch" || { echo "fetch failed"; echo "::endgroup::"; continue; }
+            if [ "$(git rev-parse FETCH_HEAD)" != "$sha" ]; then
+              echo "branch moved since the listing; skipping"; echo "::endgroup::"; continue
+            fi
+            git checkout --quiet --detach "$sha"
+            if git merge-base --is-ancestor origin/dev HEAD; then
+              echo "already contains dev"; echo "::endgroup::"; continue
+            fi
+            if git merge --quiet --no-edit --no-ff origin/dev >/dev/null 2>&1; then
+              echo "merges cleanly; nothing to do"; echo "::endgroup::"; continue
+            fi
+            conflicts=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+            if [ "$conflicts" != "CHANGELOG.md " ]; then
+              echo "conflicts in other files (${conflicts}); skipping"
+              git merge --abort; echo "::endgroup::"; continue
+            fi
+            git merge --abort
+            git checkout --quiet --detach "$sha"
+            git merge --quiet --no-commit --no-ff origin/dev >/dev/null 2>&1 || true
+            git checkout --quiet "$sha" -- CHANGELOG.md
+            if ! python3 "$TRUSTED/resolve_changelog.py" --dev origin/dev --ours "$sha"; then
+              echo "cannot resolve automatically; skipping"
+              git merge --abort; echo "::endgroup::"; continue
+            fi
+            git add CHANGELOG.md
+            if ! git commit --quiet --no-verify \
+                 -m "Merge dev into ${branch} (resolve CHANGELOG.md)"; then
+              echo "commit failed; skipping"; git merge --abort; echo "::endgroup::"; continue
+            fi
+            if ! python3 "$TRUSTED/validate_changelog.py" --base origin/dev --head HEAD; then
+              echo "validator rejected the result; not pushing"
+              echo "::endgroup::"; continue
+            fi
+            if git push --quiet origin "HEAD:refs/heads/${branch}"; then
+              echo "pushed the resolved merge"
+            else
+              echo "push rejected (the branch moved or is protected)"
+            fi
+            echo "::endgroup::"
+          done

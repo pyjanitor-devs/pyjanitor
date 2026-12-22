@@ -75,6 +75,19 @@ def test_excel_time_to_numeric_examples():
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize(
+    "time_value, seconds",
+    [("5E-2", 4320), ("6.9444444444444447E-4", 60), ("5.5e-2", 4752)],
+)
+def test_excel_time_scientific_notation(time_value, seconds):
+    """Small day fractions may be written in scientific notation."""
+    assert jn.excel_time_to_numeric(time_value) == seconds
+    assert jn.convert_to_datetime(time_value, tz=None) == dt.datetime(
+        1899, 12, 30
+    ) + dt.timedelta(seconds=seconds)
+
+
+@pytest.mark.functions
 def test_excel_time_to_numeric_invalid_string():
     with pytest.raises(ValueError, match="did not match an interpretable"):
         jn.excel_time_to_numeric("not a time")

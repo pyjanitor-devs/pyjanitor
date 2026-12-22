@@ -85,3 +85,35 @@ def test_read_csvs_lists(tmp_path):
     for df in dfs_dict.values():
         assert len(df) == 4
         assert len(df.columns) == 3
+
+
+@pytest.fixture
+def same_name_csvs(tmp_path):
+    """Create two CSV files with the same name in different folders."""
+    paths = []
+    for year in (2023, 2024):
+        folder = tmp_path / str(year)
+        folder.mkdir()
+        path = folder / "sales.csv"
+        pd.DataFrame({"year": [year, year], "sales": [1, 2]}).to_csv(path, index=False)
+        paths.append(str(path))
+    return paths
+
+
+@pytest.mark.functions
+def test_read_csvs_same_file_name(tmp_path, same_name_csvs):
+    """Test that files with the same name in different folders are all read."""
+    expected = pd.DataFrame({"year": [2023, 2023, 2024, 2024], "sales": [1, 2, 1, 2]})
+
+    pd.testing.assert_frame_equal(io.read_csvs(same_name_csvs), expected)
+
+    df = io.read_csvs(str(tmp_path / "*" / "sales.csv"))
+    df = df.sort_values(["year", "sales"], ignore_index=True)
+    pd.testing.assert_frame_equal(df, expected)
+
+
+@pytest.mark.functions
+def test_read_csvs_same_file_name_separate_df(same_name_csvs):
+    """Test that a dictionary that would lose a file raises ValueError."""
+    with pytest.raises(ValueError, match="several files are named 'sales.csv'"):
+        io.read_csvs(same_name_csvs, separate_df=True)

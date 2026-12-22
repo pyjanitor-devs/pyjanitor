@@ -3,11 +3,13 @@
 ## [Unreleased]
 
 -   [INF] Add `scripts/resolve_changelog.py` and a `Resolve changelog conflicts` workflow that merges `dev` into open same-repository pull request branches whose only conflict is `CHANGELOG.md`, re-inserting the pull request's entries under `[Unreleased]`. Other conflicts are left untouched. - PR #1911 @samukweku
+-   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
--   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
 
 ## [v0.32.87] - 2026-12-18
 

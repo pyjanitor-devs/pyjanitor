@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import pandas_flavor as pf
 from pandas.api.types import is_extension_array_dtype
+from pandas.core.dtypes.cast import find_common_type
 from pandas.core.dtypes.concat import concat_compat
 from pandas.core.groupby.generic import DataFrameGroupBy
 
@@ -634,7 +635,16 @@ def _data_checks_pivot_longer(
     # it is the column_names that may be duplicated
     # since we are ultimately flipping them into long form
     index = {name: df[name]._values for name in index}
-    df = df.iloc[:, column_names]
+    # When every column is pivoted in its original order, `df` is still the
+    # caller's frame. Any later `df.columns = ...` must first make a shallow
+    # copy when `df_copied` is False, or it renames the caller's columns.
+    df_copied = column_level is not None
+    if not (
+        column_names.size == df.columns.size
+        and np.array_equal(column_names, np.arange(df.columns.size))
+    ):
+        df = df.iloc[:, column_names]
+        df_copied = True
 
     if names_to is not None:
         if isinstance(names_to, str):
@@ -863,8 +873,12 @@ def _data_checks_pivot_longer(
         if not any(df.columns.names):
             if len(names_to) == 1:
                 names = [f"{names_to[0]}_{i}" for i in range(df.columns.nlevels)]
+                if not df_copied:
+                    df = df.copy(deep=False)
                 df.columns = df.columns.set_names(names)
             elif len(names_to) == df.columns.nlevels:
+                if not df_copied:
+                    df = df.copy(deep=False)
                 df.columns = df.columns.set_names(names_to)
             else:
                 raise ValueError(
@@ -883,6 +897,8 @@ def _data_checks_pivot_longer(
         and not any((names_sep, names_pattern))
         and (not df.columns.names[0])
     ):
+        if not df_copied:
+            df = df.copy(deep=False)
         df.columns = pd.Index(df.columns, name=names_to[0])
 
     return (
@@ -1513,16 +1529,21 @@ def _stack_dot_value_only_multiple_labels(
     reps = counts.max()
     len_df = len(df)
     contents = {}
-    indexer = None
-    df.columns = spec
+    # Group column positions by integer group code rather than label lookups
+    # so duplicate labels, missing labels (NaN/NA), and wide schemas stay O(N).
+    codes = grouped.ngroup().to_numpy(dtype=np.intp, copy=False)
+    order = np.argsort(codes, kind="stable")
+    group_counts = np.bincount(codes, minlength=counts.size)
+    offsets = np.empty(counts.size + 1, dtype=np.intp)
+    offsets[0] = 0
+    np.cumsum(group_counts, out=offsets[1:])
     # Build the homogeneous value matrix once. Group indices are positional,
     # avoiding repeated duplicate-label scans for each .value group.
     fast_values = _fast_numpy_value_matrix(df)
-    values_alias_input = _values_alias_input(fast_values, df)
-    group_positions = grouped.indices if fast_values is not None else None
-    for label in counts.index:
-        positions = group_positions.get(label) if group_positions is not None else None
-        if positions is not None and len(positions):
+    if fast_values is not None:
+        values_alias_input = _values_alias_input(fast_values, df)
+        for idx, label in enumerate(counts.index):
+            positions = order[offsets[idx] : offsets[idx + 1]]
             contents[label] = _fast_ravel_group(
                 values=fast_values,
                 positions=positions,
@@ -1530,45 +1551,21 @@ def _stack_dot_value_only_multiple_labels(
                 sort_by_appearance=sort_by_appearance,
                 values_alias_input=values_alias_input,
             )
-            continue
-        frame = df.loc[:, [label]]
-        no_nulls = frame.columns.size == reps
-        any_extension_array = (
-            frame.dtypes.map(is_extension_array_dtype).any(axis=None).item()
-        )
-        if no_nulls and sort_by_appearance and any_extension_array:
-            if indexer is None:
-                indexer = _build_indexer_reorder_contents(
-                    length=len_df,
-                    reps=reps,
-                )
-            frame = _build_content_extension_array(df=frame)
-            frame = frame.take(indexer)
-        elif no_nulls and any_extension_array:
-            frame = _build_content_extension_array(df=frame)
-        elif no_nulls and sort_by_appearance:
-            frame = _ravel_values(frame, order="C")
-        elif no_nulls:
-            frame = _ravel_values(frame, order="F")
-        else:
-            nulls_count = reps - counts.loc[label]
-            nulls_count = len_df * nulls_count
-            nulls_array = np.full(shape=nulls_count, fill_value=np.nan)
-            frame = _build_content_extension_array_with_nulls(
-                df=frame, nulls_array=nulls_array
+    else:
+        block_meta = _extract_block_metadata(df)
+        indexer_box = [None]
+        null_cache = {}
+        for idx, label in enumerate(counts.index):
+            positions = order[offsets[idx] : offsets[idx + 1]]
+            contents[label] = _gather_value_group(
+                positions=positions,
+                reps=reps,
+                len_df=len_df,
+                sort_by_appearance=sort_by_appearance,
+                block_meta=block_meta,
+                indexer_box=indexer_box,
+                null_cache=null_cache,
             )
-            if sort_by_appearance and any_extension_array:
-                if indexer is None:
-                    indexer = _build_indexer_reorder_contents(
-                        length=len_df,
-                        reps=reps,
-                    )
-                frame = frame.take(indexer)
-            elif sort_by_appearance:
-                shape = (len_df, reps)
-                frame = frame.reshape(shape, order="F")
-                frame = frame.ravel(order="C")
-        contents[label] = frame
     nulls = _build_nulls(contents=contents, dropna=dropna)
     index = _build_index(
         index=index,
@@ -1777,60 +1774,47 @@ def _stack_dot_value_multiple_labels(
     grouped = spec.groupby(others, sort=False, observed=True, dropna=False)
     positions_ = grouped.ngroup()
     _others = grouped._grouper.result_index
-    _index = pd.MultiIndex.from_arrays([positions, positions_])
-    df.columns = _index
     len_df = len(df)
     reps = _others.size
-    max_count = _value.size * reps
-    # check if a reindex is needed -
-    # all entries in others must be accounted for per group/header
-    if _index.size != max_count:
-        left_index = np.arange(_value.size).repeat(reps)
-        right_index = np.arange(_others.size)
-        right_index = np.tile(right_index, _value.size)
-        reindexer = pd.MultiIndex.from_arrays([left_index, right_index])
-        df = df.reindex(columns=reindexer)
-    # ensure proper positions before final dataframe is created
-    if not df.columns.is_monotonic_increasing:
-        df = df.sort_index(axis=1)
+    n_values = _value.size
+    # Map each (.value, others) pair directly to its source column position
+    # (-1 denotes a missing combination), avoiding MultiIndex reindex/sort_index.
+    pos_val = positions.to_numpy(dtype=np.intp, copy=False)
+    pos_other = positions_.to_numpy(dtype=np.intp, copy=False)
+    col_map = np.full((n_values, reps), -1, dtype=np.intp)
+    col_map[pos_val, pos_other] = np.arange(pos_val.size, dtype=np.intp)
     contents = {}
-    indexer = None
     fast_values = _fast_numpy_value_matrix(df)
-    values_alias_input = _values_alias_input(fast_values, df)
-    fast_codes = df.columns.codes[0] if fast_values is not None else None
-    for label in range(_value.size):
-        if fast_values is not None:
-            start = fast_codes.searchsorted(label, side="left")
-            end = fast_codes.searchsorted(label, side="right")
-            if end > start:
-                contents[_value[label]] = _fast_ravel_group(
-                    values=fast_values,
-                    positions=np.arange(start, end),
-                    reps=reps,
-                    sort_by_appearance=sort_by_appearance,
-                    values_alias_input=values_alias_input,
-                )
-                continue
-        frame = df.loc[:, [label]]
-        any_extension_array = (
-            frame.dtypes.map(is_extension_array_dtype).any(axis=None).item()
+    if fast_values is not None:
+        values_alias_input = _values_alias_input(fast_values, df)
+        na_dtype = (
+            fast_values.dtype
+            if np.issubdtype(fast_values.dtype, np.floating)
+            else np.dtype(np.float64)
         )
-        if sort_by_appearance and any_extension_array:
-            frame = _build_content_extension_array(df=frame)
-            if indexer is None:
-                indexer = _build_indexer_reorder_contents(
-                    length=len_df,
-                    reps=reps,
-                )
-            frame = frame.take(indexer)
-        elif any_extension_array:
-            frame = _build_content_extension_array(df=frame)
-        elif sort_by_appearance:
-            frame = _ravel_values(frame, order="C")
-        else:
-            frame = _ravel_values(frame, order="F")
-        label = _value[label]
-        contents[label] = frame
+        for label in range(n_values):
+            contents[_value[label]] = _fast_ravel_group(
+                values=fast_values,
+                positions=col_map[label],
+                reps=reps,
+                sort_by_appearance=sort_by_appearance,
+                values_alias_input=values_alias_input,
+                na_dtype=na_dtype,
+            )
+    else:
+        block_meta = _extract_block_metadata(df)
+        indexer_box = [None]
+        null_cache = {}
+        for label in range(n_values):
+            contents[_value[label]] = _gather_value_group(
+                positions=col_map[label],
+                reps=reps,
+                len_df=len_df,
+                sort_by_appearance=sort_by_appearance,
+                block_meta=block_meta,
+                indexer_box=indexer_box,
+                null_cache=null_cache,
+            )
     nulls = _build_nulls(contents=contents, dropna=dropna)
     index = _build_index(
         index=index,
@@ -1911,16 +1895,6 @@ def _build_content_extension_array(df: pd.DataFrame) -> np.ndarray:
     return df
 
 
-def _build_content_extension_array_with_nulls(
-    df: pd.DataFrame, nulls_array: np.ndarray
-) -> np.ndarray:
-    """Build content array for extension arrays"""
-    df = [arr._values for _, arr in df.items()]
-    df.append(nulls_array)
-    df = concat_compat(df)
-    return df
-
-
 def _ravel_values(df: pd.DataFrame, order: str):
     """Flatten values without exposing a view of the input frame."""
     values = df._values
@@ -1966,15 +1940,28 @@ def _fast_ravel_group(
     reps: int,
     sort_by_appearance: bool,
     values_alias_input: bool = True,
+    na_dtype: np.dtype = np.dtype(np.float64),
 ) -> np.ndarray:
     """Flatten one positional value group without retaining source views.
 
     Contiguous column groups use a view prior to flattening; other groups
     require a single positional gather. If some groups are shorter than the
-    widest group, pad their missing columns in the same order as the legacy
-    concat_compat path.
+    widest group (or contain missing ``-1`` slots), pad missing columns in the
+    same order and dtype as the legacy path.
     """
     positions = np.asarray(positions, dtype=np.intp)
+    if (positions < 0).any():
+        if values.shape[0] == 0:
+            common = find_common_type([values.dtype, na_dtype])
+            return np.empty(0, dtype=common)
+        nan_col = np.full(values.shape[0], np.nan, dtype=na_dtype)
+        parts = [
+            values[:, position] if position >= 0 else nan_col for position in positions
+        ]
+        flat = concat_compat(parts)
+        if sort_by_appearance:
+            flat = flat.reshape((values.shape[0], reps), order="F").ravel(order="C")
+        return flat
     if positions.size < reps:
         # concat_compat preserves the legacy dtype/padding semantics, and
         # creates a fresh array. Avoid a needless positional gather first.
@@ -1995,6 +1982,225 @@ def _fast_ravel_group(
     # Consolidated frames already own a separate matrix; do not copy twice.
     if values_alias_input and np.may_share_memory(flat, values):
         flat = flat.copy()
+    return flat
+
+
+# The block-aware gather below reads pandas internals: `df._mgr.blocks`,
+# `Block.mgr_locs.as_array`, and `._ndarray` / `._simple_new` on
+# DatetimeArray and TimedeltaArray. It assumes 2D blocks hold only a NumPy
+# array, DatetimeArray or TimedeltaArray, and that other extension arrays sit
+# in 1D blocks, as in pandas>=3.0.0 (the floor in pyproject.toml). The parity
+# and aliasing tests in tests/functions/test_pivot_longer_performance.py
+# guard these assumptions across pandas upgrades.
+def _extract_block_metadata(df: pd.DataFrame) -> tuple:
+    """Extract per-column block coordinates once without allocating Series."""
+    ncols = df.shape[1]
+    col_bid = np.empty(ncols, dtype=np.intp)
+    col_bpos = np.empty(ncols, dtype=np.intp)
+    col_is_ext = np.empty(ncols, dtype=bool)
+    block_values = []
+    block_ndim = []
+    block_is_ndarray = []
+    block_is_fast_2d = []
+    for bid, blk in enumerate(df._mgr.blocks):
+        vals = blk.values
+        locs = blk.mgr_locs.as_array
+        is_ndarray = isinstance(vals, np.ndarray)
+        is_ext = is_extension_array_dtype(vals.dtype)
+        ndim = vals.ndim
+        block_values.append(vals)
+        block_ndim.append(ndim)
+        block_is_ndarray.append(is_ndarray)
+        block_is_fast_2d.append(
+            ndim == 2
+            and (
+                is_ndarray
+                or isinstance(vals, (pd.arrays.DatetimeArray, pd.arrays.TimedeltaArray))
+            )
+        )
+        col_bid[locs] = bid
+        col_is_ext[locs] = is_ext
+        if ndim == 1:
+            col_bpos[locs[0]] = 0
+        else:
+            col_bpos[locs] = np.arange(len(locs), dtype=np.intp)
+    return (
+        block_values,
+        block_ndim,
+        block_is_ndarray,
+        block_is_fast_2d,
+        col_bid,
+        col_bpos,
+        col_is_ext,
+    )
+
+
+def _reindex_na_dtype(block_values: list) -> np.dtype:
+    """NaN dtype for missing (.value, names) slots, as `DataFrame.reindex` chose it.
+
+    The old path filled these slots with `df.reindex(columns=...)`. Its
+    `BlockManager._make_na_block` takes the common dtype of all the frame's
+    blocks, not just the group's, and keeps it for the NaN fill only if it is
+    floating (GH45857); otherwise the fill is float64. So an all-float32 frame
+    pads with float32 NaN, and one float32 group in a float64 frame does not.
+    """
+    if not block_values:
+        return np.dtype(np.float64)
+    common = find_common_type([vals.dtype for vals in block_values])
+    dtype_type = getattr(common, "type", None)
+    if isinstance(dtype_type, type) and np.issubdtype(dtype_type, np.floating):
+        return np.dtype(dtype_type)
+    return np.dtype(np.float64)
+
+
+def _gather_value_group(
+    positions: np.ndarray,
+    reps: int,
+    len_df: int,
+    sort_by_appearance: bool,
+    block_meta: tuple,
+    indexer_box: list,
+    null_cache: dict,
+):
+    """Gather and flatten one positional .value group from DataFrame blocks.
+
+    Handles three regimes without per-label DataFrame slicing or reindexing:
+    1. All columns reside in a single 2D ndarray / DatetimeArray / TimedeltaArray block.
+    2. All columns reside in 2D NumPy blocks with a compatible numeric/bool dtype.
+    3. Extension arrays, mixed NumPy+extension, object upcasts, or missing slots via
+       direct block extraction and ``concat_compat``.
+    """
+    (
+        block_values,
+        block_ndim,
+        block_is_ndarray,
+        block_is_fast_2d,
+        col_bid,
+        col_bpos,
+        col_is_ext,
+    ) = block_meta
+    pos = np.asarray(positions, dtype=np.intp)
+    n_pos = pos.size
+    has_neg = bool((pos < 0).any())
+    has_missing = has_neg or (n_pos < reps)
+
+    if not has_missing:
+        bids = col_bid[pos]
+        first_bid = int(bids[0])
+        # Fast path 1: single 2D ndarray, DatetimeArray, or TimedeltaArray block.
+        if block_is_fast_2d[first_bid] and (n_pos == 1 or np.all(bids == first_bid)):
+            bvals = block_values[first_bid]
+            bpos = col_bpos[pos]
+            raw = bvals if block_is_ndarray[first_bid] else bvals._ndarray
+            if n_pos == 1:
+                sub = raw[bpos[0] : bpos[0] + 1]
+                contiguous = True
+            elif bpos[-1] - bpos[0] + 1 == n_pos and np.all(np.diff(bpos) == 1):
+                sub = raw[bpos[0] : bpos[-1] + 1]
+                contiguous = True
+            else:
+                sub = raw[bpos]
+                contiguous = False
+            # Block storage is (n_blk_cols, len_df), transposed vs (len_df, n_pos).
+            flat = sub.ravel(order="F" if sort_by_appearance else "C")
+            if contiguous and np.may_share_memory(flat, raw):
+                flat = flat.copy()
+            if not block_is_ndarray[first_bid]:
+                return type(bvals)._simple_new(flat, dtype=bvals.dtype)
+            return flat
+
+        # Fast path 2: multiple 2D NumPy blocks with a numeric/bool common dtype.
+        if not col_is_ext[pos].any():
+            uniq_bids = np.unique(bids)
+            if all(
+                block_is_ndarray[int(b)] and block_ndim[int(b)] == 2 for b in uniq_bids
+            ):
+                common = find_common_type(
+                    [block_values[int(b)].dtype for b in uniq_bids]
+                )
+                if isinstance(common, np.dtype) and common.kind in (
+                    "b",
+                    "i",
+                    "u",
+                    "f",
+                    "c",
+                ):
+                    if sort_by_appearance:
+                        out = np.empty((len_df, n_pos), dtype=common)
+                        for b in uniq_bids:
+                            mask = bids == b
+                            out[:, mask] = block_values[int(b)][col_bpos[pos[mask]]].T
+                        return out.ravel(order="C")
+                    out = np.empty((n_pos, len_df), dtype=common)
+                    for b in uniq_bids:
+                        mask = bids == b
+                        out[mask] = block_values[int(b)][col_bpos[pos[mask]]]
+                    return out.ravel(order="C")
+
+    # General path: extension arrays, mixed dtypes, object upcasts, or missing slots.
+    # Missing (.value, names) slots came from `df.reindex`; see _reindex_na_dtype.
+    if has_neg:
+        na_dtype = null_cache.get("_na_dtype")
+        if na_dtype is None:
+            na_dtype = _reindex_na_dtype(block_values)
+            null_cache["_na_dtype"] = na_dtype
+        cache_key = (len_df, na_dtype)
+        nan_col = null_cache.get(cache_key)
+        if nan_col is None:
+            nan_col = np.full(len_df, np.nan, dtype=na_dtype)
+            null_cache[cache_key] = nan_col
+        parts = []
+        any_ext = False
+        for p in pos:
+            if p >= 0:
+                bid = int(col_bid[p])
+                vals = block_values[bid]
+                parts.append(vals if block_ndim[bid] == 1 else vals[int(col_bpos[p])])
+                if col_is_ext[p]:
+                    any_ext = True
+            else:
+                parts.append(nan_col)
+    else:
+        parts = []
+        for p in pos:
+            bid = int(col_bid[p])
+            vals = block_values[bid]
+            parts.append(vals if block_ndim[bid] == 1 else vals[int(col_bpos[p])])
+        any_ext = bool(col_is_ext[pos].any())
+        if n_pos < reps:
+            # A short .value-only group was padded with `np.full(..., np.nan)`,
+            # always float64, and `concat_compat` chose the result dtype. Doing
+            # the same gives the old dtype, e.g. Int64 + float64 NaN -> Float64.
+            pad_len = len_df * (reps - n_pos)
+            cache_key = (pad_len, np.dtype(np.float64))
+            nan_pad = null_cache.get(cache_key)
+            if nan_pad is None:
+                nan_pad = np.full(pad_len, np.nan)
+                null_cache[cache_key] = nan_pad
+            parts.append(nan_pad)
+
+    if len(parts) == 1:
+        flat = parts[0].copy()
+    elif (
+        len_df == 0
+        and has_neg
+        and not any_ext
+        and all(isinstance(part, np.ndarray) for part in parts)
+    ):
+        flat = np.empty(0, dtype=find_common_type([part.dtype for part in parts]))
+    else:
+        flat = concat_compat(parts)
+
+    if sort_by_appearance:
+        if any_ext or is_extension_array_dtype(flat.dtype):
+            if indexer_box[0] is None:
+                indexer_box[0] = _build_indexer_reorder_contents(
+                    length=len_df,
+                    reps=reps,
+                )
+            flat = flat.take(indexer_box[0])
+        else:
+            flat = flat.reshape((len_df, reps), order="F").ravel(order="C")
     return flat
 
 

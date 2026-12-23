@@ -139,6 +139,10 @@ def sort_timestamps_monotonically(
             by retaining first occurrence of value in index.
             If set to `False`, will not test for duplicates in the index.
 
+    Raises:
+        JanitorError: If `direction` is not one of
+            `("increasing", "decreasing")`.
+
     Returns:
         DataFrame that has monotonically increasing (or decreasing)
             timestamps.
@@ -147,6 +151,12 @@ def sort_timestamps_monotonically(
     check("df", df, [pd.DataFrame])
     check("direction", direction, [str])
     check("strict", strict, [bool])
+
+    direction_types = ["increasing", "decreasing"]
+    if direction not in direction_types:
+        raise JanitorError(
+            f"Unrecognized direction: '{direction}'. Must be one of: {direction_types}."
+        )
 
     # Remove duplicates if requested
     if strict:

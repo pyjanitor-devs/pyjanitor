@@ -112,9 +112,10 @@ def read_csvs(
     # Iterable of file paths provided
     else:
         paths = list(files_path)
-    # Files in different folders can have the same name
     names = [os.path.basename(path) for path in paths]
-    repeated = [name for name, count in Counter(names).items() if count > 1]
+    # Files in different folders can have the same name
+    counts = Counter(os.path.basename(path) for path in dict.fromkeys(paths))
+    repeated = [name for name, count in counts.items() if count > 1]
     if separate_df and repeated:
         raise ValueError(
             "The dictionary of DataFrames is keyed by file name, "

@@ -201,6 +201,18 @@ def test_tabyl_two_way_boolean_categorical_columns(groups):
     assert result.iloc[:, 2].tolist() == [1] * len(groups)
 
 
+@pytest.mark.functions
+def test_tabyl_two_way_boolean_categorical_rows():
+    """Test 2-way tabyl adds a missing row level when the levels are booleans."""
+    df = pd.DataFrame(
+        {"passed": pd.Categorical([True, True], [False, True]), "group": ["x", "y"]}
+    )
+    result = df.tabyl("passed", "group", show_na=False)
+
+    assert result["passed"].tolist() == [False, True]
+    assert result[["x", "y"]].to_numpy().tolist() == [[0, 0], [1, 1]]
+
+
 # =============================================================================
 # 3-way tabyl tests
 # =============================================================================

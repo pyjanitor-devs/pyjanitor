@@ -98,3 +98,14 @@ def test_transform_column_non_string_name(elementwise):
 
     assert_frame_equal(result, pd.DataFrame([[10, "x"], [20, "y"]]))
     assert_frame_equal(df, original)
+
+
+@pytest.mark.functions
+def test_transform_column_multiindex_columns():
+    """Test that a tuple is one column name if the columns are a MultiIndex."""
+    columns = pd.MultiIndex.from_tuples([("x", "a"), ("x", "b")])
+    df = pd.DataFrame([[1, 2], [3, 4]], columns=columns)
+
+    result = df.transform_column(("x", "a"), lambda x: x * 10)
+
+    assert_frame_equal(result, pd.DataFrame([[10, 2], [30, 4]], columns=columns))

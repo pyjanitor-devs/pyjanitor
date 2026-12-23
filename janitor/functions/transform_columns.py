@@ -103,7 +103,7 @@ def transform_column(
     Returns:
         A pandas DataFrame with a transformed column.
     """
-    check_column(df, column_name)
+    check_column(df, [column_name])
 
     if dest_column_name is None:
         dest_column_name = column_name
@@ -113,7 +113,7 @@ def transform_column(
         # transformation (Same behaviour as when `dest_column_name` = None).
         # Otherwise we throw an error if `dest_column_name` already exists in
         # df.
-        check_column(df, dest_column_name, present=False)
+        check_column(df, [dest_column_name], present=False)
 
     result = _get_transform_column_result(
         df[column_name],

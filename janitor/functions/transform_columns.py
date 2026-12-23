@@ -121,7 +121,10 @@ def transform_column(
         elementwise,
     )
 
-    return df.assign(**{dest_column_name: result})
+    # `DataFrame.assign` only accepts strings as column names
+    df = df.copy(deep=False)
+    df[dest_column_name] = result
+    return df
 
 
 @pf.register_dataframe_method

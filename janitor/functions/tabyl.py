@@ -221,11 +221,7 @@ def _tabyl_two(
 
     # Handle missing categorical levels for columns
     if show_missing_levels and hasattr(df[col_col], "cat"):
-        all_col_cats = df[col_col].cat.categories
-        for cat in all_col_cats:
-            if cat not in crosstab.columns:
-                crosstab[cat] = 0
-        crosstab = crosstab[sorted(crosstab.columns)]
+        crosstab = crosstab.reindex(columns=df[col_col].cat.categories, fill_value=0)
 
     # Convert to desired format: first column is row_col values
     result = crosstab.reset_index()

@@ -492,6 +492,17 @@ def test_select_groupby(dataframe):
     assert_frame_equal(expected, actual)
 
 
+def test_select_groupby_invert(dataframe):
+    """`invert` works on a grouped object as it does on a DataFrame."""
+    expected = (
+        dataframe.select_columns("a", "cities", invert=True)
+        .groupby(dataframe["a"])
+        .first()
+    )
+    actual = dataframe.groupby("a").select_columns("a", "cities", invert=True).first()
+    assert_frame_equal(expected, actual)
+
+
 @pytest.mark.xfail(reason="select function deprecated")
 def test_select_groupby_args(dataframe):
     """Test output on a grouped object"""

@@ -117,3 +117,12 @@ def test_read_csvs_same_file_name_separate_df(same_name_csvs):
     """Test that a dictionary that would lose a file raises ValueError."""
     with pytest.raises(ValueError, match="several files are named 'sales.csv'"):
         io.read_csvs(same_name_csvs, separate_df=True)
+
+
+@pytest.mark.functions
+def test_read_csvs_same_path_twice_separate_df(same_name_csvs):
+    """Test that a path that is given twice is not taken for two files."""
+    path = same_name_csvs[0]
+    result = io.read_csvs([path, path], separate_df=True)
+    assert list(result) == ["sales.csv"]
+    pd.testing.assert_frame_equal(result["sales.csv"], pd.read_csv(path))

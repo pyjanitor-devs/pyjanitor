@@ -85,3 +85,16 @@ def test_transform_column_no_mutation(dataframe):
 
     with pytest.raises(AssertionError):
         assert_frame_equal(dataframe, df)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("elementwise", [True, False])
+def test_transform_column_non_string_name(elementwise):
+    """Test that columns can have names that are not strings."""
+    df = pd.DataFrame([[1, "x"], [2, "y"]])
+    original = df.copy()
+
+    result = df.transform_column(0, lambda x: x * 10, elementwise=elementwise)
+
+    assert_frame_equal(result, pd.DataFrame([[10, "x"], [20, "y"]]))
+    assert_frame_equal(df, original)

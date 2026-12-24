@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `molecular_descriptors` column names are no longer mangled by `strip("Calc")`: `CalcChi0n` now yields `Chi0n` (was `hi0n`) and `CalcHallKierAlpha` yields `HallKierAlpha` (was `HallKierAlph`). - @SaifullahFayyaz12300
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

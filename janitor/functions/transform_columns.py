@@ -3,7 +3,12 @@ from typing import Callable, Dict, Hashable, List, Optional, Tuple, Union
 import pandas as pd
 import pandas_flavor as pf
 
-from janitor.utils import check, check_column, deprecated_alias
+from janitor.utils import (
+    check,
+    check_column,
+    deprecated_alias,
+    refactored_function,
+)
 
 
 def _get_transform_column_result(
@@ -19,6 +24,12 @@ def _get_transform_column_result(
 
 @pf.register_dataframe_method
 @deprecated_alias(col_name="column_name", dest_col_name="dest_column_name")
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
+    )
+)
 def transform_column(
     df: pd.DataFrame,
     column_name: Hashable,
@@ -46,6 +57,11 @@ def transform_column(
     of the original column.
 
     This method does not mutate the original DataFrame.
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.DataFrame.assign` with `pd.col` instead.
 
     !!! tip "Plain pandas equivalent"
 
@@ -176,6 +192,12 @@ def transform_column(
 
 @pf.register_dataframe_method
 @deprecated_alias(columns="column_names", new_names="new_column_names")
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
+    )
+)
 def transform_columns(
     df: pd.DataFrame,
     column_names: Union[List[str], Tuple[str]],
@@ -196,6 +218,11 @@ def transform_columns(
     with the specified suffix, or provide a dictionary mapping each original
     column name in `column_names` to its corresponding new column name.
     Note that all column names must be strings.
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.DataFrame.assign` with `pd.col` instead.
 
     !!! tip "Plain pandas equivalent"
 

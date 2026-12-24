@@ -613,17 +613,20 @@ def sas_numeric_to_date(
         date_series = _numeric_series(date_num, "date_num")
         time_series = _numeric_series(time_num, "time_num")
 
-        if len(date_series) != len(time_series):
-            if len(date_series) == 1:
-                time_series = time_series.reindex(
-                    date_series.index, fill_value=time_series.iloc[0]
-                )
-            elif len(time_series) == 1:
-                date_series = date_series.reindex(
-                    time_series.index, fill_value=date_series.iloc[0]
-                )
-            else:
-                raise ValueError("`date_num` and `time_num` must be the same length.")
+        if len(time_series) == 1 and (
+            len(date_series) != 1 or isinstance(date_num, pd.Series)
+        ):
+            time_series = time_series.reindex(
+                date_series.index, fill_value=time_series.iloc[0]
+            )
+        elif len(date_series) == 1:
+            date_series = date_series.reindex(
+                time_series.index, fill_value=date_series.iloc[0]
+            )
+        elif len(date_series) != len(time_series):
+            raise ValueError("`date_num` and `time_num` must be the same length.")
+        if base_index is not None:
+            base_index = date_series.index
 
         if not (date_series.isna() == time_series.isna()).all():
             raise ValueError(

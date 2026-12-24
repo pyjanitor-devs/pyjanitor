@@ -33,7 +33,8 @@ def fill_direction(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.assign` instead.
+        Please use `pd.DataFrame.assign` instead;
+        see the examples below.
 
     Examples:
         >>> import pandas as pd
@@ -54,6 +55,22 @@ def fill_direction(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
         2     3   6.0  10.0  11.0  13.0
         3     4   7.0   NaN   NaN   NaN
         >>> df.fill_direction(col2="up", col3="down", col4="downup", col5="updown")
+           col1  col2  col3  col4  col5
+        0     1   5.0   8.0  11.0  12.0
+        1     2   5.0   9.0  11.0  12.0
+        2     3   6.0  10.0  11.0  13.0
+        3     4   7.0  10.0  11.0  13.0
+
+        The same result in plain pandas, which is what to use going forward.
+        `down` is `ffill`, `up` is `bfill`, `downup` is `ffill` then `bfill`,
+        and `updown` is `bfill` then `ffill`:
+
+        >>> df.assign(
+        ...     col2=pd.col("col2").bfill(),
+        ...     col3=pd.col("col3").ffill(),
+        ...     col4=pd.col("col4").ffill().bfill(),
+        ...     col5=pd.col("col5").bfill().ffill(),
+        ... )
            col1  col2  col3  col4  col5
         0     1   5.0   8.0  11.0  12.0
         1     2   5.0   9.0  11.0  12.0

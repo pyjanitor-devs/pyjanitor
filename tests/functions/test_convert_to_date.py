@@ -142,3 +142,6 @@ def test_sas_numeric_to_date_invalid_combinations():
 
     with pytest.raises(ValueError, match="same values are not NA"):
         jn.sas_numeric_to_date(date_num=[1, None], time_num=[None, 1])
+
+    with pytest.raises(ValueError, match="must be the same length"):
+        jn.sas_numeric_to_date(date_num=[1, 2, 3], time_num=[1, 2])

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #1905 @senanurcetin
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

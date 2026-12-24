@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `molecular_descriptors` column names are no longer mangled by `strip("Calc")`: `CalcChi0n` now yields `Chi0n` (was `hi0n`) and `CalcHallKierAlpha` yields `HallKierAlpha` (was `HallKierAlph`). - @SaifullahFayyaz12300
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley
@@ -1048,3 +1050,4 @@ the package that it is today.
 [v0.18.2]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.18.1...v0.18.2
 
 [v0.18.1]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.18.0...v0.18.1
+-   [BUG] `molecular_descriptors` column names are no longer mangled by `strip("Calc")`: `CalcChi0n` now yields `Chi0n` (was `hi0n`) and `CalcHallKierAlpha` yields `HallKierAlpha` (was `HallKierAlph`). - 

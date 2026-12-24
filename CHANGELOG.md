@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `sas_numeric_to_date` returns one result per date (or per time) when the other argument is a single value, instead of only the first. - PR #1933 @PedroFlores199
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

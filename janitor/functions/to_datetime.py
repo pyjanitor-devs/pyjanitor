@@ -13,7 +13,7 @@ from janitor.utils import deprecated_alias, refactored_function
 @refactored_function(
     message=(
         "This function will be deprecated in a 1.x release. "
-        "Please use `jn.transform_columns` instead."
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
     )
 )
 def to_datetime(df: pd.DataFrame, column_name: Hashable, **kwargs: Any) -> pd.DataFrame:
@@ -30,8 +30,7 @@ def to_datetime(df: pd.DataFrame, column_name: Hashable, **kwargs: Any) -> pd.Da
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use [`jn.transform_column`][janitor.functions.transform_columns.transform_column]
-        instead.
+        Please use `pd.DataFrame.assign` with `pd.col` instead.
 
     Examples:
         Converting a string column to datetime type with custom format.

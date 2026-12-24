@@ -3,7 +3,12 @@ from typing import Callable, Dict, Hashable, List, Optional, Tuple, Union
 import pandas as pd
 import pandas_flavor as pf
 
-from janitor.utils import check, check_column, deprecated_alias
+from janitor.utils import (
+    check,
+    check_column,
+    deprecated_alias,
+    refactored_function,
+)
 
 
 def _get_transform_column_result(
@@ -19,6 +24,12 @@ def _get_transform_column_result(
 
 @pf.register_dataframe_method
 @deprecated_alias(col_name="column_name", dest_col_name="dest_column_name")
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
+    )
+)
 def transform_column(
     df: pd.DataFrame,
     column_name: Hashable,
@@ -46,6 +57,30 @@ def transform_column(
     of the original column.
 
     This method does not mutate the original DataFrame.
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.DataFrame.assign` with `pd.col` instead.
+
+    !!! tip "Plain pandas equivalent"
+
+        Pandas 3 can do the same in one `assign` call, which also keeps
+        working in the middle of a chain because `pd.col` refers to the
+        frame as it is at that step:
+
+        - Element-wise: `df.assign(a=pd.col("a").map(function))`
+        - Column-wise: `df.assign(a=pd.col("a").pipe(function))`
+        - New column: `df.assign(new=pd.col("a").map(function))`
+
+        For a column-wise function, use `.pipe`. `function(pd.col("a"))`
+        works only when `function` accepts an expression, as a NumPy ufunc
+        such as `np.log10` does; `pd.to_datetime(pd.col("a"))` raises
+        `TypeError`.
+
+        What `transform_column` adds is a check: it raises if
+        `dest_column_name` is a different column that already exists, instead
+        of overwriting it.
 
     Examples:
         Transform a column in-place with an element-wise function.
@@ -84,6 +119,37 @@ def transform_column(
         0  2   area
         1  3  pyjan
         2  4  grape
+
+        The same results with plain pandas.
+
+        >>> df.assign(a=pd.col("a").map(lambda x: x**2 - 1))
+            a           b
+        0   3        area
+        1   8   pyjanitor
+        2  15  grapefruit
+        >>> df.assign(b=pd.col("b").str[:5])
+           a      b
+        0  2   area
+        1  3  pyjan
+        2  4  grape
+        >>> df.assign(b_len=pd.col("b").map(len))
+           a           b  b_len
+        0  2        area      4
+        1  3   pyjanitor      9
+        2  4  grapefruit     10
+
+        A column-wise function that needs a real Series, such as
+        `pd.to_datetime`, goes through `.pipe`:
+
+        >>> dates = pd.DataFrame({"d": ["2020-01-01", "2021-02-03"]})
+        >>> dates.transform_column("d", pd.to_datetime, elementwise=False)
+                   d
+        0 2020-01-01
+        1 2021-02-03
+        >>> dates.assign(d=pd.col("d").pipe(pd.to_datetime))
+                   d
+        0 2020-01-01
+        1 2021-02-03
 
     Args:
         df: A pandas DataFrame.
@@ -126,6 +192,12 @@ def transform_column(
 
 @pf.register_dataframe_method
 @deprecated_alias(columns="column_names", new_names="new_column_names")
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
+    )
+)
 def transform_columns(
     df: pd.DataFrame,
     column_names: Union[List[str], Tuple[str]],
@@ -146,6 +218,28 @@ def transform_columns(
     with the specified suffix, or provide a dictionary mapping each original
     column name in `column_names` to its corresponding new column name.
     Note that all column names must be strings.
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.DataFrame.assign` with `pd.col` instead.
+
+    !!! tip "Plain pandas equivalent"
+
+        Pandas 3 can do the same in one `assign` call. Build the keyword
+        arguments with a dict comprehension over `pd.col`:
+
+        - In place: `df.assign(**{c: pd.col(c).map(function) for c in cols})`
+        - With a suffix:
+          `df.assign(**{c + suffix: pd.col(c).map(function) for c in cols})`
+        - With a mapping: use `new_column_names.get(c, c)` as the key.
+        - Column-wise: `pd.col(c).pipe(function)` in place of
+          `pd.col(c).map(function)`. Avoid `function(pd.col(c))`; it works
+          only for functions that accept an expression, such as `np.log10`.
+
+        What `transform_columns` adds is a check: it raises if a new column
+        name is a different column that already exists, instead of
+        overwriting it.
 
     Examples:
         log10 transform a list of columns, replacing original columns.
@@ -185,6 +279,31 @@ def transform_columns(
         ...     ["col1", "col3"],
         ...     np.log10,
         ...     new_column_names={"col1": "transform1"},
+        ... )
+           col1  col2  col3  transform1
+        0     5     3   1.0    0.698970
+        1    10     6   2.0    1.000000
+        2    15     9   3.0    1.176091
+
+        The same results with plain pandas.
+
+        >>> cols = ["col1", "col2", "col3"]
+        >>> df.assign(**{c: pd.col(c).map(np.log10) for c in cols})
+               col1      col2  col3
+        0  0.698970  0.477121   1.0
+        1  1.000000  0.778151   2.0
+        2  1.176091  0.954243   3.0
+        >>> df.assign(**{f"{c}_log": pd.col(c).map(np.log10) for c in ["col1", "col3"]})
+           col1  col2  col3  col1_log  col3_log
+        0     5     3    10  0.698970       1.0
+        1    10     6   100  1.000000       2.0
+        2    15     9  1000  1.176091       3.0
+        >>> new_names = {"col1": "transform1"}
+        >>> df.assign(
+        ...     **{
+        ...         new_names.get(c, c): pd.col(c).map(np.log10)
+        ...         for c in ["col1", "col3"]
+        ...     }
         ... )
            col1  col2  col3  transform1
         0     5     3   1.0    0.698970

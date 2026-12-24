@@ -13,7 +13,7 @@ from janitor.utils import deprecated_alias, refactored_function
 @refactored_function(
     message=(
         "This function will be deprecated in a 1.x release. "
-        "Please use `janitor.transform_column` instead."
+        "Please use `pd.DataFrame.assign` with `groupby(...).transform` instead."
     )
 )
 def groupby_agg(
@@ -37,8 +37,7 @@ def groupby_agg(
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use
-        [`jn.transform_column`][janitor.functions.transform_columns.transform_column]
+        Please use `pd.DataFrame.assign` with `groupby(...).transform`
         instead.
 
     Examples:

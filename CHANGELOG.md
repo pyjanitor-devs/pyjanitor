@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Show the plain pandas `assign` equivalent of `fill_direction` in its docstring. - Issue #1045 @samukweku
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

@@ -397,7 +397,7 @@ def molecular_descriptors(df: pd.DataFrame, mols_column_name: Hashable) -> pd.Da
         CalcNumUnspecifiedAtomStereoCenters,
         CalcTPSA,
     ]
-    descriptors_mapping = {f.__name__.strip("Calc"): f for f in descriptors}
+    descriptors_mapping = {f.__name__.removeprefix("Calc"): f for f in descriptors}
 
     feats = dict()
     for name, func in descriptors_mapping.items():

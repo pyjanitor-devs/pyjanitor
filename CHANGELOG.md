@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - @mrdevip15
+-   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
 
 ## [v0.32.89] - 2026-12-24
 

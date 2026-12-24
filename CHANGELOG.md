@@ -7,7 +7,7 @@
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley
 -   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
 -   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
--   [BUG] polars `complete` keeps the data of rows that have a null in the completed columns or in `by`, instead of replacing it with nulls or `fill_value`, and the `polars` extras now require 1.24 or later. - Issue #1929 @kmadhok
+-   [BUG] polars `complete` keeps the data of rows that have a null in the completed columns or in `by`, instead of replacing it with nulls or `fill_value`, and the `polars` extras now require 1.24 or later. - Issue #1929, PR #1937 @kmadhok
 
 ## [v0.32.88] - 2026-12-21
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [ENH] `read_csvs` stops at the first file with different columns instead of reading every file first, and gives the same clear error when the number of columns differs. - Issue #1934, PR #1941 @prassu017
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

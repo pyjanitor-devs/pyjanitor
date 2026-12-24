@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [INF] Require `pandas>=3.1.0` (was `>=3.0.0`) and update `pixi.lock` and `uv.lock` to pandas 3.1.2, for `DataFrame.select`. - PR #TBD @samukweku
+-   [INF] Require `pandas>=3.1.0` (was `>=3.0.0`) and update `pixi.lock` and `uv.lock` to pandas 3.1.2, for `DataFrame.select`. - PR #1935 @samukweku
 
 ## [v0.32.89] - 2026-12-24
 

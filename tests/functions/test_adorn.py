@@ -136,6 +136,51 @@ def test_adorn_percentages_stores_original_counts(simple_df):
     assert result.attrs["_original_counts"].iloc[0]["count1"] == 10
 
 
+# Tests for combining adorned tables
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "combine",
+    [
+        lambda left, right: pd.concat([left, right]),
+        lambda left, right: left.merge(right, on="category"),
+        lambda left, right: left.join(right, rsuffix="_right"),
+    ],
+    ids=["concat", "merge", "join"],
+)
+@pytest.mark.parametrize(
+    "adorn",
+    [
+        lambda df: df.adorn_percentages("row"),
+        lambda df: df.adorn_percentages("row").adorn_pct_formatting().adorn_ns(),
+        lambda df: df.adorn_totals("col"),
+    ],
+    ids=["percentages", "ns", "totals"],
+)
+def test_adorned_tables_can_be_combined(simple_df, adorn, combine):
+    """Test that tables with different stored counts can be combined."""
+    left, right = adorn(simple_df), adorn(simple_df.iloc[[0, 2]])
+    plain_left, plain_right = left.copy(), right.copy()
+    plain_left.attrs, plain_right.attrs = {}, {}
+
+    result = combine(left, right)
+
+    pd.testing.assert_frame_equal(result, combine(plain_left, plain_right))
+    assert "_original_counts" not in result.attrs
+
+
+@pytest.mark.functions
+def test_combined_tables_keep_equal_counts(simple_df):
+    """Test that `adorn_ns` finds the counts that both tables store."""
+    percentages = simple_df.adorn_percentages("row").adorn_pct_formatting()
+    left, right = percentages[["category", "count1"]], percentages[["count2"]]
+
+    result = pd.concat([left, right], axis=1)
+
+    pd.testing.assert_frame_equal(result.adorn_ns(), percentages.adorn_ns())
+
+
 # Tests for adorn_pct_formatting
 
 

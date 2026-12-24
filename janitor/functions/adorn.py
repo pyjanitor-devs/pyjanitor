@@ -16,6 +16,22 @@ import pandas_flavor as pf
 from janitor.utils import check
 
 
+class _StoredCounts(pd.DataFrame):
+    """Counts that `adorn_*` functions keep in `DataFrame.attrs`.
+
+    `pd.concat` and `DataFrame.merge` compare the `attrs` of their inputs
+    with `==` and need a single truth value, so `==` compares whole frames.
+    pandas passes `attrs` on as deep copies, which keep this class. All
+    other methods return a plain DataFrame.
+    """
+
+    def __eq__(self, other: object) -> bool:
+        return self.equals(other)
+
+    def __deepcopy__(self, memo: Optional[dict] = None) -> _StoredCounts:
+        return _StoredCounts(self.copy())
+
+
 def numeric_column_positions(frame: pd.DataFrame) -> list[int]:
     """Return positions of columns that `select_dtypes` treats as numeric.
 
@@ -165,7 +181,7 @@ def adorn_totals(
 
     # Store original counts in attrs for adorn_ns to use later
     if "_original_counts" not in df.attrs:
-        df.attrs["_original_counts"] = df.copy()
+        df.attrs["_original_counts"] = _StoredCounts(df.copy())
 
     # Identify numeric columns, excluding the first column which is treated
     # as a row identifier (consistent with R janitor's tabyl behavior)
@@ -255,7 +271,7 @@ def adorn_percentages(
 
     # Store original counts in attrs for adorn_ns to use later
     if "_original_counts" not in df.attrs:
-        df.attrs["_original_counts"] = df.copy()
+        df.attrs["_original_counts"] = _StoredCounts(df.copy())
 
     # Identify numeric columns, excluding the first column which is treated
     # as a row identifier (consistent with R janitor's tabyl behavior)

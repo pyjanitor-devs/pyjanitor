@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `pd.concat`, `merge` and `join` accept tables returned by `adorn_percentages` and the other `adorn_*` functions. They used to raise `ValueError`. - PR #1942 @M-Colley
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

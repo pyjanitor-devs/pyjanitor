@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [DOC] Show pandas flags for values outside a fixed range. - Issue #708
+-   [DOC] Show pandas flags for values outside a fixed range. - Issue #708, PR #1931 @Ceylan-T
 
 ## [v0.32.89] - 2026-12-24
 

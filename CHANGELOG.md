@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `chisq_test` and `fisher_test` leave out rows and columns that were removed from an adorned tabyl. They used to test all stored counts. - PR #1939 @M-Colley
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

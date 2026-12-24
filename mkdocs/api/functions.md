@@ -1,5 +1,54 @@
 # Functions
 
+## Flag values outside a fixed range
+
+For known lower and upper limits, use pandas'
+[`Series.between`][between] and `DataFrame.assign` directly in a
+method chain. A separate pyjanitor function is not needed.
+
+For example, add a boolean flag for each of two numeric columns.
+Here `True` means the value is outside the inclusive range 5 to 15.
+Missing values are not flagged as out of range, even for nullable
+pandas dtypes; use `flag_nulls` if you want to flag missing values
+separately.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame(
+    {
+        "a": pd.array([4, 5, 15, 16, None], dtype="Int64"),
+        "b": [5.0, 16.0, 10.0, 15.0, float("nan")],
+    }
+)
+columns = ["a", "b"]
+
+flagged = df.assign(
+    **{
+        f"{column}_out_of_range": df[column].notna()
+        & ~df[column].between(5, 15, inclusive="both").fillna(False)
+        for column in columns
+    }
+)
+
+print(flagged[[f"{column}_out_of_range" for column in columns]])
+```
+
+```text
+   a_out_of_range  b_out_of_range
+0            True           False
+1           False            True
+2           False           False
+3            True           False
+4           False           False
+```
+
+To exclude one or both boundary values, choose the
+`inclusive` argument (`"left"`, `"right"`, or `"neither"`).
+To flag just one column, put only that column in `columns`.
+
+[between]: https://pandas.pydata.org/docs/reference/api/pandas.Series.between.html
+
 ::: janitor.functions
     options:
       filters:

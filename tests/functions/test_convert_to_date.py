@@ -1,5 +1,6 @@
 import datetime as dt
 
+import pandas as pd
 import pytest
 
 import janitor as jn
@@ -92,6 +93,46 @@ def test_sas_numeric_to_date_examples():
 
     combined = jn.sas_numeric_to_date(date_num=15639, time_num=3600, tz="UTC")
     assert combined.replace(tzinfo=None) == dt.datetime(2002, 10, 26, 1, 0, 0)
+
+
+@pytest.mark.functions
+def test_sas_numeric_to_date_single_time_for_many_dates():
+    """A single `time_num` is used for every date."""
+    expected = [dt.datetime(2002, 10, day, 1, 0, 0) for day in (26, 27, 28)]
+
+    result = jn.sas_numeric_to_date(date_num=[15639, 15640, 15641], time_num=3600)
+    assert [value.replace(tzinfo=None) for value in result] == expected
+
+    dates = pd.Series([15639, 15640, 15641], index=["a", "b", "c"])
+    result = jn.sas_numeric_to_date(date_num=dates, time_num=3600)
+    assert result.index.tolist() == ["a", "b", "c"]
+    assert [value.replace(tzinfo=None) for value in result] == expected
+
+
+@pytest.mark.functions
+def test_sas_numeric_to_date_single_date_for_many_times():
+    """A single `date_num` is used for every time."""
+    expected = [dt.datetime(2002, 10, 26, hour, 0, 0) for hour in (0, 1, 2)]
+
+    result = jn.sas_numeric_to_date(date_num=15639, time_num=[0, 3600, 7200])
+    assert [value.replace(tzinfo=None) for value in result] == expected
+
+    times = pd.Series([0, 3600, 7200], index=["a", "b", "c"])
+    for date_num in (15639, pd.Series([15639], index=["z"])):
+        result = jn.sas_numeric_to_date(date_num=date_num, time_num=times)
+        assert result.index.tolist() == ["a", "b", "c"]
+        assert [value.replace(tzinfo=None) for value in result] == expected
+
+
+@pytest.mark.functions
+def test_sas_numeric_to_date_series_with_one_row():
+    """A Series with a single row, e.g. after a filter, can have any index."""
+    dates = pd.Series([15639], index=[5])
+    times = pd.Series([3600], index=[5])
+    for date_num, time_num in [(dates, 3600), (dates, [3600]), (15639, times)]:
+        result = jn.sas_numeric_to_date(date_num=date_num, time_num=time_num)
+        assert result.index.tolist() == [5]
+        assert result.iloc[0].replace(tzinfo=None) == dt.datetime(2002, 10, 26, 1)
 
 
 @pytest.mark.functions

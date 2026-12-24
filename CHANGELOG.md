@@ -1050,4 +1050,3 @@ the package that it is today.
 [v0.18.2]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.18.1...v0.18.2
 
 [v0.18.1]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.18.0...v0.18.1
--   [BUG] `molecular_descriptors` column names are no longer mangled by `strip("Calc")`: `CalcChi0n` now yields `Chi0n` (was `hi0n`) and `CalcHallKierAlpha` yields `HallKierAlpha` (was `HallKierAlph`). - 

@@ -352,7 +352,7 @@
 
 ## [v0.32.12] - 2026-02-07
 
--   [DEP] `summarise` deprecated. - Issue #1045, PR #1936 @samukweku
+-   [DEP] `summarise` deprecated. - Issue #1045 @samukweku
 
 ## [v0.32.11] - 2026-02-07
 

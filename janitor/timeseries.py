@@ -21,7 +21,10 @@ def fill_missing_timestamps(
 
     If timestamps are missing, this function will re-index the DataFrame.
     If timestamps are not missing, then the function will return the DataFrame
-    unmodified.
+    unmodified. The index between the bounds must lie on the frequency grid.
+    Fixed frequencies such as `"h"` anchor the grid at the first timestamp,
+    so an index of 00:30 and 01:30 lies on the grid. Anchored frequencies
+    such as `"W"` or `"MS"` use calendar dates.
 
     Examples:
         Functional usage
@@ -56,6 +59,10 @@ def fill_missing_timestamps(
 
     Returns:
         DataFrame that has a complete set of contiguous datetimes.
+
+    Raises:
+        ValueError: If a timestamp of the index between `first_time_stamp`
+            and `last_time_stamp` is not on the frequency grid.
     """
     # Check all the inputs are the correct data type
     check("frequency", frequency, [str])
@@ -71,6 +78,22 @@ def fill_missing_timestamps(
     expected_timestamps = pd.date_range(
         start=first_time_stamp, end=last_time_stamp, freq=frequency
     )
+
+    # reindex drops rows that are not on the grid
+    in_range = df.index[(df.index >= first_time_stamp) & (df.index <= last_time_stamp)]
+    off_grid = in_range.difference(expected_timestamps)
+    if not off_grid.empty:
+        n_rows = int(in_range.isin(off_grid).sum())
+        grid_start = pd.date_range(start=first_time_stamp, periods=1, freq=frequency)[0]
+        raise ValueError(
+            f"{n_rows} index timestamp(s) between {first_time_stamp} "
+            f"and {last_time_stamp} are not on the {frequency!r} grid, for "
+            f"example {off_grid[0]}. The grid starts at {grid_start}. Align "
+            f"the index first with `DataFrame.resample({frequency!r})` and an "
+            "aggregation such as `.first()` or `.mean()`, or pass a "
+            "frequency whose grid contains the index, such as 'W-MON' for "
+            "Monday dates."
+        )
 
     return df.reindex(expected_timestamps)
 
@@ -92,6 +115,10 @@ def _get_missing_timestamps(
     If there are any missing timestamps in the input DataFrame,
     this function will return those missing timestamps from the
     expected DataFrame.
+
+    Raises:
+        ValueError: If `fill_missing_timestamps` finds an index timestamp
+            between the bounds that is not on the frequency grid.
     """
     expected_df = df.fill_missing_timestamps(
         frequency, first_time_stamp, last_time_stamp

@@ -4,11 +4,16 @@
 
 -   [BUG] `adorn_percentages` leaves the totals added by `adorn_totals` out of the denominator, as R janitor does, so percentages after `adorn_totals` are no longer halved and a totals row or column comes out as 1. - Issue #1904, PR #1905 @senanurcetin
 
+## [v0.32.89] - 2026-12-24
+
+-   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley
+-   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
+-   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
+
 ## [v0.32.88] - 2026-12-21
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
--   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
 
 ## [v0.32.87] - 2026-12-18
 
@@ -800,7 +805,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...HEAD
+
+[v0.32.89]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...v0.32.89
 
 [v0.32.88]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.87...v0.32.88
 

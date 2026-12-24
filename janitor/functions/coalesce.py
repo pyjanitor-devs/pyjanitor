@@ -130,7 +130,9 @@ def coalesce(
         outcome = outcome.fillna(default_value)
 
     if target_column_name is None:
-        df.iloc[:, indexers[0]] = outcome
+        # For nullable integers, pandas reads the new values by label here,
+        # so the labels have to be the positions.
+        df.iloc[:, indexers[0]] = outcome.reset_index(drop=True)
     else:
         df[target_column_name] = outcome
 

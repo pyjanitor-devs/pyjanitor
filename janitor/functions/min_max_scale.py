@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from numbers import Real
+
 import pandas as pd
 import pandas_flavor as pf
 
@@ -118,12 +120,12 @@ def min_max_scale(
     if not (
         isinstance(feature_range, (tuple, list))
         and len(feature_range) == 2
-        and all((isinstance(i, (int, float))) for i in feature_range)
+        and all((isinstance(i, Real)) for i in feature_range)
         and feature_range[1] > feature_range[0]
     ):
         raise ValueError(
             "`feature_range` should be a range type contains number element, "
-            "the first element must be greater than the second one"
+            "the second element must be greater than the first one"
         )
 
     if column_name is not None:
@@ -187,5 +189,10 @@ def _apply_min_max(
 
     old_range = old_max - old_min
     new_range = new_max - new_min
+
+    if isinstance(old_range, pd.Series):
+        old_range = old_range.mask(old_range == 0, 1)
+    elif old_range == 0:
+        old_range = 1
 
     return (df - old_min) * new_range / old_range + new_min

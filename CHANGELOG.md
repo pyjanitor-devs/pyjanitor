@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] `collapse_levels`, and `pivot_wider` with flattened columns, no longer raise `TypeError` when a column or index label is missing in string levels; it is joined as `nan`. - @AdamT77
+-   [BUG] `collapse_levels`, and `pivot_wider` with flattened columns, no longer raise `TypeError` when a column or index label is missing in string levels; it is joined as `nan`. - Issue #1945, PR #1946 @AdamT77
 
 ## [v0.32.89] - 2026-12-24
 

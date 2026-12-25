@@ -149,7 +149,9 @@ def collapse_levels(
         setattr(df, axis, new_index)
         return df
     all_strings = all(map(is_string_dtype, levels))
-    if all_strings:
+    # a missing label is a float, which str.join rejects
+    no_missing = all((codes != -1).all() for codes in new_index.codes)
+    if all_strings and no_missing:
         no_empty_string = all((entry != "").all() for entry in levels)
         if no_empty_string:
             new_index = new_index.map(sep.join)

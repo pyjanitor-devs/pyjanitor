@@ -19,14 +19,18 @@ def rename_column(
     old_column_name: str,
     new_column_name: str,
 ) -> pd.DataFrame:
-    """Rename a column in place.
+    """Return a DataFrame with one column renamed.
 
     This method does not mutate the original DataFrame.
 
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.rename` instead.
+        Please use `pd.DataFrame.rename` instead. Pass
+        `errors="raise"` with a column mapping to preserve the missing-column
+        check. Pandas otherwise ignores missing mapping keys. With
+        `errors="raise"`, pandas raises `KeyError` rather than this
+        method's `ValueError`.
 
     This is just syntactic sugar/a convenience function for renaming one column at a time.
     If you are convinced that there are multiple columns in need of changing,
@@ -44,10 +48,21 @@ def rename_column(
         1      1  b
         2      2  c
 
+        The strict pandas equivalent is:
+
+        >>> df.rename(columns={"a": "a_new"}, errors="raise")
+           a_new  b
+        0      0  a
+        1      1  b
+        2      2  c
+
     Args:
         df: The pandas DataFrame object.
         old_column_name: The old column name.
         new_column_name: The new column name.
+
+    Raises:
+        ValueError: If `old_column_name` is not present.
 
     Returns:
         A pandas DataFrame with renamed columns.
@@ -77,7 +92,10 @@ def rename_columns(
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.rename` instead.
+        Please use `pd.DataFrame.rename` instead. For a dictionary mapping,
+        pass `errors="raise"` to retain the missing-column check; by default,
+        pandas ignores missing mapping keys. With `errors="raise"`, pandas
+        raises `KeyError` rather than this method's `ValueError`.
 
     One of the `new_column_names` or `function` are a required parameter.
     If both are provided, then `new_column_names` takes priority and `function`
@@ -100,6 +118,14 @@ def rename_columns(
         1      1     y
         2      2     z
 
+        The strict pandas equivalent is:
+
+        >>> df.rename(columns={"a": "a_new", "b": "b_new"}, errors="raise")
+           a_new b_new
+        0      0     x
+        1      1     y
+        2      2     z
+
         Rename columns using a generic callable.
 
         >>> import pandas as pd
@@ -111,13 +137,22 @@ def rename_columns(
         1  1  y
         2  2  z
 
+        With pandas, pass the callable directly to `columns`:
+
+        >>> df.rename(columns=str.upper)
+           A  B
+        0  0  x
+        1  1  y
+        2  2  z
+
     Args:
         df: The pandas DataFrame object.
         new_column_names: A dictionary of old and new column names.
         function: A function which should be applied to all the columns.
 
     Raises:
-        ValueError: If both `new_column_names` and `function` are None.
+        ValueError: If both `new_column_names` and `function` are None,
+            or if a key in `new_column_names` is not present.
 
     Returns:
         A pandas DataFrame with renamed columns.

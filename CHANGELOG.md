@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Clarify how to preserve missing-column validation when migrating `rename_column` and `rename_columns` to pandas `rename`. - Issue #1045, PR #1944 @Ceylan-T
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

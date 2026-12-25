@@ -136,3 +136,12 @@ def test_glue_output(mi_index):
     actual = mi_index.copy()
     actual.index = index
     assert_frame_equal(expected, actual)
+
+
+@pytest.mark.parametrize("missing", [None, np.nan, pd.NA])
+def test_missing_label_in_string_levels(missing):
+    """A missing label is joined as `nan`, like in mixed-type levels."""
+    columns = pd.MultiIndex.from_tuples([("x", "a"), ("x", missing)])
+    df = pd.DataFrame([[1, 2]], columns=columns)
+    expected = pd.DataFrame([[1, 2]], columns=["x_a", "x_nan"])
+    assert_frame_equal(df.collapse_levels(), expected)

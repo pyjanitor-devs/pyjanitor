@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `collapse_levels`, and `pivot_wider` with flattened columns, no longer raise `TypeError` when a column or index label is missing in string levels; it is joined as `nan`. - @AdamT77
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley

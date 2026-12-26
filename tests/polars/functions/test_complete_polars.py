@@ -469,3 +469,49 @@ def test_complete_3(fill_df):
         fill_df.complete("group", sort=True).sort("group"),
         fill_df.sort("group"),
     )
+
+
+@pytest.fixture
+def null_key_df():
+    """DataFrame with a null in one of the key columns."""
+    return pl.DataFrame(
+        {
+            "region": ["n", "n", "s", None],
+            "year": [1, 2, 1, 2],
+            "sales": [10, None, 30, 40],
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "kwargs, sales",
+    [
+        ({}, [None, 40, 10, None, 30, None]),
+        ({"fill_value": 0}, [0, 40, 10, 0, 30, 0]),
+        ({"fill_value": 0, "explicit": False}, [0, 40, 10, None, 30, 0]),
+        ({"fill_value": {"sales": 0}}, [0, 40, 10, 0, 30, 0]),
+        (
+            {"fill_value": {"sales": 0}, "explicit": False},
+            [0, 40, 10, None, 30, 0],
+        ),
+    ],
+)
+@pytest.mark.parametrize("lazy", [False, True])
+def test_complete_null_in_key(null_key_df, kwargs, sales, lazy):
+    """Rows with a null in the completed columns keep their data."""
+    df = null_key_df.lazy() if lazy else null_key_df
+    result = df.complete("region", "year", sort=True, **kwargs)
+    expected = pl.DataFrame(
+        {
+            "region": [None, None, "n", "n", "s", "s"],
+            "year": [1, 2, 1, 2, 1, 2],
+            "sales": sales,
+        }
+    )
+    assert_frame_equal(result.lazy().collect(), expected)
+
+
+def test_complete_null_in_by(null_key_df):
+    """Rows with a null in the `by` column keep their data."""
+    result = null_key_df.complete("year", by="region")
+    assert_frame_equal(result, null_key_df, check_row_order=False)

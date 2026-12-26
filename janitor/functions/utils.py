@@ -848,7 +848,7 @@ def _is_str_or_cat(index):
     or categorical with strings.
     """
     if isinstance(index.dtype, pd.CategoricalDtype):
-        return is_string_dtype(index.categories)
+        return is_string_dtype(index.dtype.categories)
     return is_string_dtype(index)
 
 

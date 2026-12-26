@@ -259,6 +259,15 @@ def test_clean_column_values():
     assert outcome == "abcde_fgi_j"
 
 
+@pytest.mark.parametrize("values", [["Abçdê fgí j", "Bell  Chart"], [1, 2]])
+def test_clean_column_values_categorical(values):
+    """The values of a categorical column are cleaned like any other values."""
+    raw = pd.DataFrame({"raw": values})
+    expected = raw.clean_names(axis=None, column_names="raw")
+    outcome = raw.astype("category").clean_names(axis=None, column_names="raw")
+    assert outcome["raw"].tolist() == expected["raw"].tolist()
+
+
 def test_clean_names_enforce_str():
     """Test enforce_strings on non string columns"""
     df = pd.DataFrame({1: [3, 4], 11: [5, 6]})

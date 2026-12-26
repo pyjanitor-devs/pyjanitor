@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] `adorn_percentages("all", na_rm=False)` returns missing shares if a count is missing. It used to leave the column with the missing count out of the grand total. With `"col"`, nullable columns with a missing count no longer raise `TypeError`. - Issue #1949 @M-Colley
+-   [BUG] `adorn_percentages("all", na_rm=False)` returns missing shares if a count is missing. It used to leave the column with the missing count out of the grand total. With `"col"`, nullable columns with a missing count no longer raise `TypeError`. - Issue #1949, PR #1951 @M-Colley
 
 ## [v0.32.90] - 2026-12-26
 

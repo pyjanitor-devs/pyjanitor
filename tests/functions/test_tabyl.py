@@ -165,6 +165,54 @@ def test_tabyl_two_way_categorical_missing_levels(categorical_df):
     assert "History" in result.columns or len(result.columns) == 4
 
 
+@pytest.mark.functions
+def test_tabyl_two_way_categorical_column_order():
+    """Test 2-way tabyl orders the columns by level, like the rows."""
+    levels = pd.CategoricalDtype(["low", "mid", "high"], ordered=True)
+    df = pd.DataFrame(
+        {
+            "before": pd.Series(["high", "low", "low"], dtype=levels),
+            "after": pd.Series(["high", "high", "low"], dtype=levels),
+        }
+    )
+    result = df.tabyl("before", "after")
+
+    assert result["before"].tolist() == ["low", "mid", "high"]
+    assert result.columns.tolist() == ["before", "low", "mid", "high"]
+    assert result[["low", "mid", "high"]].to_numpy().tolist() == [
+        [1, 0, 1],
+        [0, 0, 0],
+        [0, 0, 1],
+    ]
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("groups", [["x", "y"], ["x", "y", "z"]])
+def test_tabyl_two_way_boolean_categorical_columns(groups):
+    """Test 2-way tabyl keeps every row when the column levels are booleans."""
+    df = pd.DataFrame(
+        {"group": groups, "passed": pd.Categorical([True] * len(groups), [False, True])}
+    )
+    result = df.tabyl("group", "passed")
+
+    assert result.columns.tolist() == ["group", False, True]
+    assert result["group"].tolist() == groups
+    assert result.iloc[:, 1].tolist() == [0] * len(groups)
+    assert result.iloc[:, 2].tolist() == [1] * len(groups)
+
+
+@pytest.mark.functions
+def test_tabyl_two_way_boolean_categorical_rows():
+    """Test 2-way tabyl adds a missing row level when the levels are booleans."""
+    df = pd.DataFrame(
+        {"passed": pd.Categorical([True, True], [False, True]), "group": ["x", "y"]}
+    )
+    result = df.tabyl("passed", "group", show_na=False)
+
+    assert result["passed"].tolist() == [False, True]
+    assert result[["x", "y"]].to_numpy().tolist() == [[0, 0], [1, 1]]
+
+
 # =============================================================================
 # 3-way tabyl tests
 # =============================================================================

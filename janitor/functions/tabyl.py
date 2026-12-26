@@ -213,19 +213,16 @@ def _tabyl_two(
 
     # Handle missing categorical levels for rows
     if show_missing_levels and hasattr(df[row_col], "cat"):
-        all_row_cats = df[row_col].cat.categories
-        for cat in all_row_cats:
-            if cat not in crosstab.index:
-                crosstab.loc[cat] = 0
-        crosstab = crosstab.sort_index()
+        rows = pd.CategoricalIndex(
+            df[row_col].cat.categories, dtype=df[row_col].dtype, name=row_col
+        )
+        # Missing values come first
+        rows = crosstab.index[crosstab.index.isna()].append(rows)
+        crosstab = crosstab.reindex(rows, fill_value=0)
 
     # Handle missing categorical levels for columns
     if show_missing_levels and hasattr(df[col_col], "cat"):
-        all_col_cats = df[col_col].cat.categories
-        for cat in all_col_cats:
-            if cat not in crosstab.columns:
-                crosstab[cat] = 0
-        crosstab = crosstab[sorted(crosstab.columns)]
+        crosstab = crosstab.reindex(columns=df[col_col].cat.categories, fill_value=0)
 
     # Convert to desired format: first column is row_col values
     result = crosstab.reset_index()

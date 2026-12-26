@@ -130,7 +130,8 @@ def coalesce(
         outcome = outcome.fillna(default_value)
 
     if target_column_name is None:
-        df.iloc[:, indexers[0]] = outcome
+        # Assigning the underlying array skips Series index lookup on Int64 columns.
+        df.iloc[:, indexers[0]] = outcome.array
     else:
         df[target_column_name] = outcome
 

@@ -16,6 +16,7 @@
 
 -   [ENH] Add `find_header` and support `"find_header"` in `row_to_names` to detect header rows in DataFrames. - Issue #1900, PR #1857 @kk376
 -   [DOC] Point the "contribution docs" link in the README and docs home page, which returned 404, at the Write Tests section of the development guide. - PR #1896 @teeps-heisenberg
+-   [BUG] `janitor.utils.idempotent` compares DataFrame and Series results with `assert_frame_equal` and `assert_series_equal` instead of `==`, which raised `ValueError` for every DataFrame. Values must match exactly, missing values in the same positions count as equal, and a function that modifies its input in place is still checked. - Issue #197, PR #1897 @sanjith-t-git
 
 ## [v0.32.87] - 2026-12-18
 

@@ -8,6 +8,7 @@ from pandas.testing import assert_frame_equal
 from janitor.functions.currency_column_to_numeric import (
     _currency_column_to_numeric,
 )
+from janitor.utils import idempotent
 
 
 @pytest.fixture
@@ -205,12 +206,7 @@ def test_non_cast_input():
 @pytest.mark.functions
 @pytest.mark.parametrize("cleaning_style", [None, "accounting"])
 def test_currency_column_to_numeric_is_idempotent(cleaning_style):
-    """Calling the conversion twice matches calling it once.
-
-    ``janitor.utils.idempotent`` does not fit this check. It evaluates
-    ``not (left == right)``, and DataFrame equality is a boolean frame, so
-    that expression raises.
-    """
+    """Calling the conversion twice matches calling it once."""
     frame = pd.DataFrame(
         {
             "amount": ["$24.56", "($12.12)", "$1,000,000", "1.50"],
@@ -224,7 +220,7 @@ def test_currency_column_to_numeric_is_idempotent(cleaning_style):
             cleaning_style=cleaning_style,
         )
 
-    assert_frame_equal(convert(convert(frame)), convert(frame))
+    idempotent(convert, frame)
 
 
 @pytest.mark.functions

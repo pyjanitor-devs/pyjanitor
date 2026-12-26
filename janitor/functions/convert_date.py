@@ -120,8 +120,11 @@ def convert_excel_date(
         column_name: pd.to_datetime(df[column_name], unit="D", origin="1899-12-30")
         for column_name in column_names
     }
-
-    return df.assign(**dictionary)
+    # `DataFrame.assign` only accepts strings as column names
+    df = df.copy(deep=False)
+    for column_name, series in dictionary.items():
+        df[column_name] = series
+    return df
 
 
 @pf.register_dataframe_method
@@ -167,8 +170,11 @@ def convert_matlab_date(
         column_name: pd.to_datetime(df[column_name] - 719529, unit="D")
         for column_name in column_names
     }
-
-    return df.assign(**dictionary)
+    # `DataFrame.assign` only accepts strings as column names
+    df = df.copy(deep=False)
+    for column_name, series in dictionary.items():
+        df[column_name] = series
+    return df
 
 
 def excel_time_to_numeric(time_value: Any, round_seconds: bool = True) -> Any:

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `convert_excel_date` and `convert_matlab_date` accept non-string `Hashable` column names (such as integers and tuples) without raising `TypeError`. - PR #1948 @moanaXds
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

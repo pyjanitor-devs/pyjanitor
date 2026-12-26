@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.90] - 2026-12-26
+
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
 
 ## [v0.32.89] - 2026-12-24
@@ -805,7 +807,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...HEAD
+
+[v0.32.90]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...v0.32.90
 
 [v0.32.89]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...v0.32.89
 

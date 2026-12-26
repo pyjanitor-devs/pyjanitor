@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `convert_excel_date` and `convert_matlab_date` accept non-string `Hashable` column names (such as integers and tuples) without raising `TypeError`. @moanaXds
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

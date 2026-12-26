@@ -396,6 +396,10 @@ def adorn_ns(
     stored in the DataFrame's attrs (via prior use of adorn_percentages)
     or to be passed via the `ns` parameter.
 
+    Stored counts follow their row identifier, so rows may be sorted or
+    filtered before this call. Rows are matched by position if identifiers
+    are repeated or were changed, and for a passed `ns`.
+
     The column in position 0 of `df` is the row identifier and is left
     unchanged, even when it is numeric. Every numeric column of `ns` is a
     count: `ns` does not have to repeat the identifier. Columns are matched
@@ -443,7 +447,8 @@ def adorn_ns(
         )
 
     # Get original counts
-    if ns is None:
+    stored = ns is None
+    if stored:
         ns = df.attrs.get("_original_counts")
         if ns is None:
             raise ValueError(
@@ -463,15 +468,27 @@ def adorn_ns(
 
         format_func = _default_format_func
 
-    # Rows are matched by position, so a frame with more rows than `ns`
-    # (for example after adorn_totals) leaves the extra rows alone.
+    # Rows of a passed `ns` are matched by position, so a frame with more rows
+    # than `ns` (for example after adorn_totals) leaves the extra rows alone.
     # Columns are paired by position or label; column 0 of `df` is skipped.
-    n_rows = min(len(df), len(ns))
+    ns_rows = np.arange(len(df))
+    ns_rows[len(ns) :] = -1
+    # Rows may have been sorted or filtered since the counts were stored, so
+    # find stored counts by the identifier in column 0. Keep the positions if
+    # identifiers are repeated or were changed.
+    if stored and df.shape[1] > 0:
+        identifiers = pd.Index(ns.iloc[:, 0])
+        if identifiers.is_unique:
+            found = identifiers.get_indexer(df.iloc[:, 0])
+            if (found[: len(ns)] >= 0).all():
+                ns_rows = found
     for df_position, ns_position in adorn_count_pairs(df, ns):
         values = df.iloc[:, df_position].tolist()
         adorned = False
-        for row in range(n_rows):
-            formatted_n = format_func(ns.iat[row, ns_position])
+        for row, ns_row in enumerate(ns_rows):
+            if ns_row < 0:
+                continue
+            formatted_n = format_func(ns.iat[ns_row, ns_position])
             current_value = values[row]
             if pd.notna(current_value) and formatted_n:
                 if position == "rear":

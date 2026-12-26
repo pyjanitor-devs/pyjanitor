@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `adorn_ns` keeps each stored count with its row identifier after rows are sorted or filtered. It used to attach the counts of other rows. - PR #1938 @M-Colley
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

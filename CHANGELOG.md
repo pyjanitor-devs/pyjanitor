@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `pd.concat`, `merge` and `join` accept tables returned by `adorn_percentages` and the other `adorn_*` functions. They used to raise `ValueError`. - PR #1942 @M-Colley
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

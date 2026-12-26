@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `excel_time_to_numeric` and `convert_to_datetime` now accept times in scientific notation with a decimal part, such as `"6.9444444444444447E-4"`. - PR #1920 @PedroFlores199
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

@@ -97,3 +97,96 @@ def test_inplace(df):
     """Raise Key Error if inplace is True in sort_values_kwargs"""
     with pytest.raises(KeyError):
         df.groupby_topk("result", "age", 1, {"inplace": True})
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("ignore_index", [True, False])
+def test_duplicate_index_labels_numeric(ignore_index):
+    """Duplicate index labels should not select extra rows for numeric columns."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": [3, 1, 2, 5]},
+        index=[0, 0, 1, 1],
+    )
+    original_index = df.index.copy()
+    result = df.groupby_topk("g", "v", k=1, ignore_index=ignore_index)
+
+    expected_index = pd.RangeIndex(2) if ignore_index else pd.Index([0, 1])
+    expected = pd.DataFrame({"g": ["a", "b"], "v": [1, 2]}, index=expected_index)
+    assert_frame_equal(result, expected)
+    assert df.index.equals(original_index)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("ignore_index", [True, False])
+def test_duplicate_index_labels_non_numeric(ignore_index):
+    """Duplicate index labels should not select extra rows for non-numeric columns."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "b", "b"], "v": ["z", "y", "x", "w"]},
+        index=[0, 0, 1, 1],
+    )
+    result = df.groupby_topk("g", "v", k=1, ignore_index=ignore_index)
+
+    expected_index = pd.RangeIndex(2) if ignore_index else pd.Index([0, 1])
+    expected = pd.DataFrame({"g": ["a", "b"], "v": ["y", "w"]}, index=expected_index)
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+def test_duplicate_index_labels_multiple_selected():
+    """Multiple selected rows sharing an index label should appear once each."""
+    df = pd.DataFrame(
+        {"g": ["a", "a", "a"], "v": [3, 1, 2]},
+        index=[0, 0, 0],
+    )
+    result = df.groupby_topk("g", "v", k=2, ignore_index=False)
+    expected = pd.DataFrame({"g": ["a", "a"], "v": [1, 2]}, index=[0, 0])
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "values,expected_values,expected_labels",
+    [
+        ([3, 1, 2, 5], [1, 2], [("y", 0), ("x", 1)]),
+        (["z", "y", "x", "w"], ["y", "w"], [("y", 0), ("y", 1)]),
+    ],
+)
+@pytest.mark.parametrize("ignore_index", [True, False])
+def test_multiindex_rows(values, expected_values, expected_labels, ignore_index):
+    """Row MultiIndex should preserve all levels when ignore_index=False."""
+    index = pd.MultiIndex.from_tuples(
+        [("x", 0), ("y", 0), ("x", 1), ("y", 1)],
+        names=["l1", "l2"],
+    )
+    df = pd.DataFrame({"g": ["a", "a", "b", "b"], "v": values}, index=index)
+    result = df.groupby_topk("g", "v", k=1, ignore_index=ignore_index)
+
+    expected_index = (
+        pd.RangeIndex(2)
+        if ignore_index
+        else pd.MultiIndex.from_tuples(expected_labels, names=["l1", "l2"])
+    )
+    expected = pd.DataFrame(
+        {"g": ["a", "b"], "v": expected_values},
+        index=expected_index,
+    )
+    assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+def test_multiindex_rows_multiple_by_columns():
+    """Multiple grouping columns with a MultiIndex row index should work."""
+    index = pd.MultiIndex.from_tuples(
+        [("x", 0), ("y", 0), ("x", 1), ("y", 1)],
+        names=["l1", "l2"],
+    )
+    df = pd.DataFrame(
+        {"g1": ["a", "a", "b", "b"], "g2": [1, 1, 2, 2], "v": [3, 1, 2, 5]},
+        index=index,
+    )
+    result = df.groupby_topk(["g1", "g2"], "v", k=1, ignore_index=False)
+    expected = pd.DataFrame(
+        {"g1": ["a", "b"], "g2": [1, 2], "v": [1, 2]},
+        index=pd.MultiIndex.from_tuples([("y", 0), ("x", 1)], names=["l1", "l2"]),
+    )
+    assert_frame_equal(result, expected)

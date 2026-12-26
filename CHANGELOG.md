@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] `move` with `position="after"` no longer places the moved rows or columns one position too far when `target` is one of them. - @tm-droid
+-   [BUG] `move` with `position="after"` no longer places the moved rows or columns one position too far when `target` is one of them. - PR #1947 @tm-droid
 
 ## [v0.32.90] - 2026-12-26
 

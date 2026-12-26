@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `chisq_test` and `fisher_test` leave out rows and columns that were removed from an adorned tabyl. They used to test all stored counts. - PR #1939 @M-Colley
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

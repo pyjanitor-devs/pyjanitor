@@ -342,6 +342,31 @@ def test_adorn_percentages_with_na(df_with_na):
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize("dtype", ["float64", "Int64"])
+def test_adorn_percentages_unknown_total(dtype):
+    """A missing count makes the totals it belongs to unknown."""
+    df = pd.DataFrame(
+        {
+            "region": ["A", "B"],
+            "sold": pd.array([2, None], dtype=dtype),
+            "reserved": pd.array([3, 5], dtype=dtype),
+        }
+    )
+
+    result = df.adorn_percentages("all", na_rm=False)
+    assert result[["sold", "reserved"]].isna().all(axis=None)
+
+    result = df.adorn_percentages("col", na_rm=False)
+    assert result["sold"].isna().all()
+    assert result["reserved"].tolist() == pytest.approx([3 / 8, 5 / 8])
+
+    result = df.adorn_percentages("all", na_rm=True)
+    assert result["sold"].isna().tolist() == [False, True]
+    assert result["sold"].iloc[0] == pytest.approx(0.2)
+    assert result["reserved"].tolist() == pytest.approx([0.3, 0.5])
+
+
+@pytest.mark.functions
 def test_adorn_pct_formatting_with_na(df_with_na):
     """Test adorn_pct_formatting preserves NA values."""
     result = df_with_na.adorn_percentages("col").adorn_pct_formatting()

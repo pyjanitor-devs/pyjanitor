@@ -129,7 +129,7 @@ def move(
     if position == "before":
         position = index.searchsorted(target[0])
     else:
-        position = index.searchsorted(target[-1]) + 1
+        position = index.searchsorted(target[-1], side="right")
     start = index[:position]
     end = index[position:]
     position = np.concatenate([start, source, end])

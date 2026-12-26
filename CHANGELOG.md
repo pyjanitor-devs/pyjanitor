@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `move` with `position="after"` no longer places the moved rows or columns one position too far when `target` is one of them. - PR #1947 @tm-droid
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

@@ -229,3 +229,21 @@ def test_move_source_target_seq_after():
     ).columns
     actual = pd.Index(["b", "c", "d", "e", "j", "a", "f", "g", "h", "i"], dtype="str")
     assert_index_equal(expected, actual)
+
+
+@pytest.mark.parametrize(
+    "source,target,expected",
+    [
+        ("b", "b", "abcd"),
+        (["a", "c"], "c", "bacd"),
+        (["a", "c"], "a", "acbd"),
+        (["a", "c"], ["b", "c"], "bacd"),
+    ],
+)
+@pytest.mark.parametrize("axis", [0, 1])
+def test_move_after_target_in_source(source, target, expected, axis):
+    """Labels that are not moved keep their side of a target that is moved."""
+    labels = list("abcd")
+    frame = pd.DataFrame(np.arange(16).reshape(4, 4), index=labels, columns=labels)
+    result = frame.move(source=source, target=target, position="after", axis=axis)
+    assert_index_equal(result.axes[axis], pd.Index(list(expected)))

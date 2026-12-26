@@ -77,3 +77,21 @@ def test_coalesce_duplicate_columns():
     actual = df.coalesce("a")
 
     assert_frame_equal(expected, actual)
+
+
+@pytest.mark.functions
+def test_coalesce_mixed_type_column_labels():
+    """A string label is found next to an integer label."""
+    df = pd.DataFrame({"a": [1.0, np.nan], 0: [2.0, 3.0]})
+    expected = pd.DataFrame({"a": [1.0, 3.0], 0: [2.0, 3.0]})
+
+    assert_frame_equal(df.coalesce("a", 0), expected)
+
+
+@pytest.mark.functions
+def test_coalesce_mixed_type_column_labels_missing():
+    """A missing string label next to an integer label raises KeyError."""
+    df = pd.DataFrame({"a": [1.0, np.nan], 0: [2.0, 3.0]})
+
+    with pytest.raises(KeyError, match="No match was returned"):
+        df.coalesce("b", 0)

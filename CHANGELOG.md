@@ -4,6 +4,10 @@
 
 -   [BUG] `pd.concat`, `merge` and `join` accept tables returned by `adorn_percentages` and the other `adorn_*` functions. They used to raise `ValueError`. - PR #1942 @M-Colley
 
+## [v0.32.90] - 2026-12-26
+
+-   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
+
 ## [v0.32.89] - 2026-12-24
 
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley
@@ -805,7 +809,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...HEAD
+
+[v0.32.90]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...v0.32.90
 
 [v0.32.89]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.88...v0.32.89
 

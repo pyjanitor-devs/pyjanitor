@@ -114,7 +114,10 @@ def read_csvs(
         paths = list(files_path)
     names = [os.path.basename(path) for path in paths]
     # Files in different folders can have the same name
-    counts = Counter(os.path.basename(path) for path in dict.fromkeys(paths))
+    counts = Counter(
+        os.path.basename(path)
+        for path in dict.fromkeys(map(os.path.abspath, paths))
+    )
     repeated = [name for name, count in counts.items() if count > 1]
     if separate_df and repeated:
         raise ValueError(

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `read_csvs` reads every file when files in different folders share a name (and reads a repeated path once per entry when `separate_df=False`), and raises `ValueError` with `separate_df=True` instead of dropping files. - PR #1923 @PedroFlores199
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
@@ -11,7 +13,6 @@
 -   [BUG] `fill_missing_timestamps` raises `ValueError` when an index timestamp between the bounds is not on the frequency grid. It used to drop such rows without a message. - Issue #1908, PR #1909 @M-Colley
 -   [ENH] Speed up `pivot_longer` for multi-label `.value` patterns with extension, temporal, and mixed dtypes by replacing per-label DataFrame slicing, `MultiIndex` reindexing, and `sort_index` with block-aware positional gathering, while reducing peak memory on extension-dtype frames. - Issue #1825, PR #1902 @alirezatheh
 -   [DOC] Fix the pandas example for `filter_string`. - PR #1891 @2000gautammehta-cell
--   [BUG] `read_csvs` reads every file when files in different folders share a name, and raises `ValueError` with `separate_df=True` instead of dropping files. - PR #1923 @PedroFlores199
 
 ## [v0.32.88] - 2026-12-21
 

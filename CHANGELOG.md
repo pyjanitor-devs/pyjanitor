@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `adorn_percentages("all", na_rm=False)` returns missing shares if a count is missing. It used to leave the column with the missing count out of the grand total. With `"col"`, nullable columns with a missing count no longer raise `TypeError`. - Issue #1949 @M-Colley
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

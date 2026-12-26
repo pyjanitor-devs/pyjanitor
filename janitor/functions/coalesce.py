@@ -130,9 +130,8 @@ def coalesce(
         outcome = outcome.fillna(default_value)
 
     if target_column_name is None:
-        # For nullable integers, pandas reads the new values by label here,
-        # so the labels have to be the positions.
-        df.iloc[:, indexers[0]] = outcome.reset_index(drop=True)
+        # Assigning the underlying array skips Series index lookup on Int64 columns.
+        df.iloc[:, indexers[0]] = outcome.array
     else:
         df[target_column_name] = outcome
 

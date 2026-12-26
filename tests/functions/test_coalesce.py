@@ -61,7 +61,18 @@ def test_coalesce_without_delete():
 
 
 @pytest.mark.functions
-@pytest.mark.parametrize("index", [[0, 1, 2], [2, 0, 1], [10, 20, 30], ["x", "y", "z"]])
+@pytest.mark.parametrize(
+    "index",
+    [
+        [0, 1, 2],
+        [2, 0, 1],
+        [10, 20, 30],
+        ["x", "y", "z"],
+        [0, 0, 1],
+        pd.MultiIndex.from_tuples([("x", 1), ("x", 2), ("y", 1)]),
+        pd.date_range("2024-01-01", periods=3),
+    ],
+)
 def test_coalesce_nullable_integers_any_index(index):
     """The index does not matter if a row is missing in every column."""
     df = pd.DataFrame(

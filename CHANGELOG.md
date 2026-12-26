@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `read_csvs` reads every file when files in different folders share a name (and reads a repeated path once per entry when `separate_df=False`), and raises `ValueError` with `separate_df=True` instead of dropping files. - PR #1923 @PedroFlores199
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

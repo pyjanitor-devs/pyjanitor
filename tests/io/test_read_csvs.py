@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -85,3 +87,68 @@ def test_read_csvs_lists(tmp_path):
     for df in dfs_dict.values():
         assert len(df) == 4
         assert len(df.columns) == 3
+
+
+@pytest.fixture
+def same_name_csvs(tmp_path):
+    """Create two CSV files with the same name in different folders."""
+    paths = []
+    for year in (2023, 2024):
+        folder = tmp_path / str(year)
+        folder.mkdir()
+        path = folder / "sales.csv"
+        pd.DataFrame({"year": [year, year], "sales": [1, 2]}).to_csv(path, index=False)
+        paths.append(str(path))
+    return paths
+
+
+@pytest.mark.functions
+def test_read_csvs_same_file_name(tmp_path, same_name_csvs):
+    """Test that files with the same name in different folders are all read."""
+    expected = pd.DataFrame({"year": [2023, 2023, 2024, 2024], "sales": [1, 2, 1, 2]})
+
+    pd.testing.assert_frame_equal(io.read_csvs(same_name_csvs), expected)
+
+    df = io.read_csvs(str(tmp_path / "*" / "sales.csv"))
+    df = df.sort_values(["year", "sales"], ignore_index=True)
+    pd.testing.assert_frame_equal(df, expected)
+
+
+@pytest.mark.functions
+def test_read_csvs_same_file_name_separate_df(same_name_csvs):
+    """Test that a dictionary that would lose a file raises ValueError."""
+    with pytest.raises(ValueError, match="several files are named 'sales.csv'"):
+        io.read_csvs(same_name_csvs, separate_df=True)
+
+
+@pytest.mark.functions
+def test_read_csvs_multiple_repeated_names_separate_df(tmp_path):
+    """Test that every repeated file name is listed in the error message."""
+    paths = []
+    for year in (2023, 2024):
+        folder = tmp_path / str(year)
+        folder.mkdir()
+        for name in ("sales.csv", "costs.csv"):
+            path = folder / name
+            pd.DataFrame({"year": [year]}).to_csv(path, index=False)
+            paths.append(str(path))
+    with pytest.raises(
+        ValueError, match="several files are named 'sales.csv', 'costs.csv'"
+    ):
+        io.read_csvs(paths, separate_df=True)
+
+
+@pytest.mark.functions
+def test_read_csvs_same_path_twice_separate_df(same_name_csvs, monkeypatch):
+    """Test that the same path written two ways is not taken for two files."""
+    path = same_name_csvs[0]
+    expected = pd.read_csv(path)
+    for pair in ([path, path], [path, Path(path)]):
+        result = io.read_csvs(pair, separate_df=True)
+        assert list(result) == ["sales.csv"]
+        pd.testing.assert_frame_equal(result["sales.csv"], expected)
+
+    monkeypatch.chdir(Path(path).parent)
+    result = io.read_csvs(["sales.csv", "./sales.csv"], separate_df=True)
+    assert list(result) == ["sales.csv"]
+    pd.testing.assert_frame_equal(result["sales.csv"], expected)

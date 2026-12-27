@@ -26,11 +26,13 @@ def rename_column(
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.rename` instead. Pass
-        `errors="raise"` with a column mapping to preserve the missing-column
-        check. Pandas otherwise ignores missing mapping keys. With
-        `errors="raise"`, pandas raises `KeyError` rather than this
-        method's `ValueError`.
+        Please use `pd.DataFrame.rename` instead. For flat column labels,
+        pass `errors="raise"` with a column mapping to preserve the
+        missing-column check. Pandas otherwise ignores missing mapping keys.
+        With `errors="raise"`, pandas raises `KeyError` rather than this
+        method's `ValueError`. For MultiIndex columns, without an explicit
+        `level`, `errors="raise"` checks full tuple labels and may reject a
+        key that names only a single level's value.
 
     This is just syntactic sugar/a convenience function for renaming one column at a time.
     If you are convinced that there are multiple columns in need of changing,
@@ -48,7 +50,7 @@ def rename_column(
         1      1  b
         2      2  c
 
-        The strict pandas equivalent is:
+        For flat column labels, the strict pandas equivalent is:
 
         >>> df.rename(columns={"a": "a_new"}, errors="raise")
            a_new  b
@@ -92,10 +94,13 @@ def rename_columns(
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.rename` instead. For a dictionary mapping,
-        pass `errors="raise"` to retain the missing-column check; by default,
-        pandas ignores missing mapping keys. With `errors="raise"`, pandas
-        raises `KeyError` rather than this method's `ValueError`.
+        Please use `pd.DataFrame.rename` instead. For flat column labels,
+        pass `errors="raise"` with a dictionary mapping to retain the
+        missing-column check; by default, pandas ignores missing mapping keys.
+        With `errors="raise"`, pandas raises `KeyError` rather than this
+        method's `ValueError`. For MultiIndex columns, without an explicit
+        `level`, `errors="raise"` checks full tuple labels and may reject a
+        key that names only a single level's value.
 
     One of the `new_column_names` or `function` are a required parameter.
     If both are provided, then `new_column_names` takes priority and `function`
@@ -118,7 +123,7 @@ def rename_columns(
         1      1     y
         2      2     z
 
-        The strict pandas equivalent is:
+        For flat column labels, the strict pandas equivalent is:
 
         >>> df.rename(columns={"a": "a_new", "b": "b_new"}, errors="raise")
            a_new b_new

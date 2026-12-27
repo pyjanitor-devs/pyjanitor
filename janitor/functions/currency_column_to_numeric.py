@@ -1,4 +1,5 @@
 from functools import partial
+from numbers import Number
 from typing import Optional, Union
 
 import pandas as pd
@@ -113,9 +114,13 @@ def currency_column_to_numeric(
         return df.copy()
 
     if cleaning_style == "accounting":
+        # The .str accessor returns NaN for values that are not strings.
+        if column_series.dtype == object:
+            column_series = column_series.map(
+                lambda value: str(value) if _is_number(value) else value
+            )
         outcome = (
-            df[column_name]
-            .str.strip()
+            column_series.str.strip()
             .str.replace(r"[$€£¥₹₩₽₱฿₺]", "", regex=True)
             .str.replace(",", "", regex=False)
             .str.replace(")", "", regex=False)
@@ -151,6 +156,11 @@ def currency_column_to_numeric(
     df = df.assign(**{column_name: pd.to_numeric(column_series)})
 
     return df
+
+
+def _is_number(value) -> bool:
+    """Check whether a value is already a number. Booleans do not count."""
+    return isinstance(value, Number) and not isinstance(value, bool)
 
 
 def _currency_column_to_numeric(
@@ -189,6 +199,8 @@ def _currency_column_to_numeric(
     }
     if not isinstance(x, str) and pd.isna(x):
         return "ORIGINAL_NA"
+    if _is_number(x):
+        return x
     if not x:
         return "ORIGINAL_NA"
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `select_columns` respects `invert=True` on a grouped DataFrame instead of ignoring it. - PR #1953 @PedroFlores199
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

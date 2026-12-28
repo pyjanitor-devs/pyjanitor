@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [ENH] `read_csvs` stops at the first file with different columns instead of reading every file first, and gives the same clear error when the number of columns differs. - Issue #1934, PR #1941 @prassu017
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

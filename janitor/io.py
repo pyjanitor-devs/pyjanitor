@@ -105,34 +105,28 @@ def read_csvs(
     if not files_path:
         raise JanitorError("0 length `files_path` provided")
 
+    # String to file/folder or file pattern provided, or iterable of file paths
+    paths = glob(files_path) if isinstance(files_path, str) else files_path
     # Read the csv files
-    # String to file/folder or file pattern provided
-    if isinstance(files_path, str):
-        dfs_dict = {
-            os.path.basename(f): pd.read_csv(f, **kwargs) for f in glob(files_path)
-        }
-    # Iterable of file paths provided
-    else:
-        dfs_dict = {os.path.basename(f): pd.read_csv(f, **kwargs) for f in files_path}
+    dfs_dict = {}
+    col_names = None
+    for path in paths:
+        df = pd.read_csv(path, **kwargs)
+        if col_names is None:
+            col_names = df.columns
+        # Stop at the first mismatch instead of reading the remaining files
+        elif not separate_df and not df.columns.equals(col_names):
+            raise ValueError(
+                "Columns in input CSV files do not match. Files cannot be concatenated."
+            )
+        dfs_dict[os.path.basename(path)] = df
     # Check if dataframes have been read
     if not dfs_dict:
         raise ValueError("No CSV files to read with the given `files_path`")
+    if separate_df:
+        return dfs_dict
     # Concatenate the dataframes if requested (default)
-    col_names = list(dfs_dict.values())[0].columns  # noqa: PD011
-    if not separate_df:
-        # If columns do not match raise an error
-        for df in dfs_dict.values():  # noqa: PD011
-            if not all(df.columns == col_names):
-                raise ValueError(
-                    "Columns in input CSV files do not match."
-                    "Files cannot be concatenated."
-                )
-        return pd.concat(
-            list(dfs_dict.values()),
-            ignore_index=True,
-            sort=False,  # noqa: PD011
-        )
-    return dfs_dict
+    return pd.concat(list(dfs_dict.values()), ignore_index=True, sort=False)
 
 
 def read_commandline(cmd: str, engine: str = "pandas", **kwargs: Any) -> Mapping:

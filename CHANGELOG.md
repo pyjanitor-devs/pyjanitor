@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `flag_jumps` no longer raises `TypeError` when the columns have mixed types. - PR #1957 @Spy1198
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

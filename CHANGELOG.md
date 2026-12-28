@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [TST] Add idempotence tests for `clean_names`. - Issue #197, PR #1950 @joohhhnnnny
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

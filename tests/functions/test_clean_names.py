@@ -304,3 +304,217 @@ def test_clean_names_normalization_cases():
     ]
     result = df.clean_names()
     assert result.columns.tolist() == expected_columns
+
+
+@pytest.mark.functions
+def test_clean_names_idempotent_messy_columns():
+    """Verify clean_names is idempotent on messy column names."""
+    df = pd.DataFrame(
+        {
+            "  Hello World  ": [1, 2],
+            "\tFoo Bar\t": [3, 4],
+            "Bell__Chart": [5, 6],
+            "decorated-elephant": [7, 8],
+            "Animals@#$%^": [9, 10],
+            "A b/c:d?e(f)g-h.i": [11, 12],
+            "O'Neil’s\xa0Test": [13, 14],
+            "Café / Naïve (1)": [15, 16],
+            "user@domain.com": [17, 18],
+        }
+    )
+
+    once = df.clean_names()
+    twice = once.copy().clean_names()
+
+    assert once.columns.tolist() != df.columns.tolist()
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {},
+        {"remove_special": True},
+        {"strip_underscores": True, "remove_special": True},
+    ],
+)
+def test_clean_names_idempotent_duplicate_columns(kwargs):
+    """Verify clean_names is idempotent when cleaning produces duplicate columns."""
+    df = pd.DataFrame(
+        {
+            "My Col": [1, 2],
+            "my_col": [3, 4],
+            "MY-COL": [5, 6],
+            "  my col  ": [7, 8],
+            "my_col!": [9, 10],
+            "_my_col_": [11, 12],
+        }
+    )
+
+    once = df.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    assert once.columns.duplicated().any()
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("case_type", ["lower", "upper", "preserve", "snake"])
+@pytest.mark.parametrize(
+    "strip_underscores",
+    [None, "left", "l", "right", "r", "both", True],
+)
+@pytest.mark.parametrize("remove_special", [False, True])
+def test_clean_names_idempotent_parameter_combinations(
+    case_type,
+    strip_underscores,
+    remove_special,
+):
+    """Verify clean_names is idempotent across core parameter combinations."""
+    df = pd.DataFrame(
+        {
+            "  Hello World  ": [1, 2],
+            "__Bell__Chart__": [3, 4],
+            "CamelCaseName": [5, 6],
+            "decorated-elephant!": [7, 8],
+            "Animals@#$%^": [9, 10],
+            "Café (Naïve)": [11, 12],
+        }
+    )
+
+    kwargs = {
+        "case_type": case_type,
+        "strip_underscores": strip_underscores,
+        "remove_special": remove_special,
+    }
+    once = df.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"strip_whitespace": False},
+        {"strip_accents": False},
+        {"preserve_original_labels": False},
+        {"truncate_limit": 7},
+        {
+            "case_type": "snake",
+            "strip_underscores": True,
+            "remove_special": True,
+            "strip_accents": True,
+        },
+        {
+            "case_type": "upper",
+            "strip_underscores": "both",
+            "remove_special": True,
+            "strip_whitespace": False,
+        },
+    ],
+)
+def test_clean_names_idempotent_additional_options(kwargs):
+    """Verify clean_names is idempotent with additional optional arguments."""
+    df = pd.DataFrame(
+        {
+            "  Hello World  ": [1, 2],
+            "__Bell__Chart__": [3, 4],
+            "CamelCaseName": [5, 6],
+            "decorated-elephant": [7, 8],
+            "Café / Naïve (1)": [9, 10],
+            "Animals@#$%^": [11, 12],
+        }
+    )
+
+    once = df.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+def test_clean_names_idempotent_non_string_columns():
+    """Verify clean_names is idempotent on non-string column labels."""
+    df = pd.DataFrame({1: [1, 2], 11: [3, 4], 2.5: [5, 6]})
+
+    once = df.clean_names(enforce_string=True)
+    twice = once.copy().clean_names(enforce_string=True)
+
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {},
+        {"case_type": "preserve"},
+        {"case_type": "upper", "strip_underscores": True, "remove_special": True},
+    ],
+)
+def test_clean_names_idempotent_multiindex_columns(multiindex_dataframe, kwargs):
+    """Verify clean_names is idempotent on MultiIndex columns."""
+    once = multiindex_dataframe.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(twice, once)
+
+
+@pytest.mark.functions
+def test_clean_names_idempotent_index():
+    """Verify clean_names is idempotent when cleaning index labels."""
+    df = pd.DataFrame(
+        {"val": [1, 2, 3]},
+        index=pd.Index(["  Row One ", "Row-Two!", "__Row__Three__"], name="MyIdx"),
+    )
+    kwargs = {"axis": "index", "strip_underscores": True, "remove_special": True}
+
+    once = df.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(twice, once)
+
+    mi_df = pd.DataFrame(
+        {"val": [1, 2]},
+        index=pd.MultiIndex.from_tuples(
+            [("  A B ", "C-D!"), ("_E_F_", "G@H")],
+            names=["Level 1", "Level 2"],
+        ),
+    )
+
+    mi_once = mi_df.clean_names(**kwargs)
+    mi_twice = mi_once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(mi_twice, mi_once)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"axis": None, "column_names": "raw"},
+        {
+            "axis": None,
+            "column_names": "raw",
+            "case_type": "snake",
+            "strip_underscores": True,
+            "remove_special": True,
+        },
+    ],
+)
+def test_clean_names_idempotent_column_values(kwargs):
+    """Verify clean_names is idempotent when cleaning column values."""
+    df = pd.DataFrame(
+        {
+            "raw": ["  Abçdê fgí j  ", "CamelCase", "__Foo-Bar!__"],
+            "other": [1, 2, 3],
+        }
+    )
+
+    once = df.clean_names(**kwargs)
+    twice = once.copy().clean_names(**kwargs)
+
+    pd.testing.assert_frame_equal(twice, once)

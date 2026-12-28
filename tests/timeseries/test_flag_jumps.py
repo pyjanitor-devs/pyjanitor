@@ -610,3 +610,14 @@ def test_flag_jumps_on_issue_provided_use_case():
     assert result.filter(regex="flag").equals(expected_df)
 
     # Cleanup - none necessary
+
+
+@pytest.mark.timeseries
+def test_mixed_type_column_names():
+    """Column names of different types don't have to be sortable together."""
+    df = pd.DataFrame({"a": [1, 5, 6], 0: [1, 1, 9]})
+
+    result = df.flag_jumps(scale="absolute", threshold=2)
+
+    assert result["a_jump_flag"].tolist() == [0, 1, 0]
+    assert result["0_jump_flag"].tolist() == [0, 0, 1]

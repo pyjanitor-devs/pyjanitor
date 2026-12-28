@@ -384,7 +384,7 @@ def flag_jumps(
         cols = df.columns
 
     columns_to_add = {}
-    for col in sorted(cols):
+    for col in sorted(cols, key=str):
         # Allow arguments to be a mix of dict and single instances
         s = scale.get(col, "percentage") if isinstance(scale, dict) else scale
         d = direction.get(col, "any") if isinstance(direction, dict) else direction

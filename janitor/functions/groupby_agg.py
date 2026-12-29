@@ -14,7 +14,7 @@ from janitor.utils import deprecated_alias, refactored_function
     message=(
         "This function will be deprecated in a 1.x release. "
         "Please use "
-        "`df.assign(new=df.groupby(by, dropna=...)[col].transform(agg))` "
+        "`df.assign(new=df.groupby(by, dropna=True)[col].transform(agg))` "
         "instead."
     )
 )
@@ -40,7 +40,7 @@ def groupby_agg(
 
         This function will be deprecated in a 1.x release.
         Declare the grouped object once and reuse it in the chain:
-        `grp = df.groupby(by)`, then
+        `grp = df.groupby(by)` (add `dropna=False` if you used it), then
         `df.assign(new=grp[col].transform(agg))`.
         Build `grp` from the same frame you assign into: a `grp` created
         before a filter or `reset_index` still holds the old rows and
@@ -127,7 +127,9 @@ def groupby_agg(
         2   NaN  9        1
         3     b  9        1
 
-        Later columns can use earlier ones in a following `assign`:
+        A later column can use an earlier one by chaining a second `assign`
+        (the grouped `DataFrameGroupBy.assign` keeps the grouping across
+        columns in one call):
 
         >>> items.assign(avg_quantity=grp_items["quantity"].transform("mean")).assign(
         ...     diff=pd.col("quantity") - pd.col("avg_quantity")

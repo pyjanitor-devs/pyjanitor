@@ -179,6 +179,7 @@ def test_refactored_methods_emit_one_future_warning():
         "label_encode": lambda: df.copy().label_encode("group"),
         "filter_on": lambda: df.filter_on("value > 1"),
         "filter_column_isin": lambda: df.filter_column_isin("group", ["a"]),
+        "fill_direction": lambda: df.fill_direction(value="down"),
         "filter_date": lambda: pd.DataFrame({"dt": ["2021-01-01"]}).filter_date(
             "dt", years=[2021]
         ),

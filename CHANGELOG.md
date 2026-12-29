@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [DOC] Show the plain pandas `assign` equivalent of `fill_direction` in its docstring. - Issue #1045, PR #1936 @samukweku
 -   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1890 @samukweku
 -   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1889 @samukweku
 -   [INF] Add brute-force tests of `conditional_join` and `join_agg` for equality plus overlap predicates on heavy-duplicate, nested, single-dominant-key and point-interval data, in closed and half-open form. - Issue #1843, PR #1869 @samukweku

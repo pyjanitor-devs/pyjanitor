@@ -45,7 +45,10 @@ def assign(df: DataFrameGroupBy, **kwargs) -> DataFrameGroupBy:
 
         Plain pandas is just as good, and just as fast, when you only
         broadcast a group value back to the rows. Keep one groupby and reuse it:
-        `df.assign(x_mean=grp["x"].transform("mean"))`.
+        `df.assign(x_mean=grp["x"].transform("mean"))`. Reuse it only
+        while the frame is unchanged: after a filter or a reassignment,
+        build the groupby again, or the group values will not line up
+        with the rows.
 
         `assign` takes one keyword per column. To apply one function to many
         columns, unpack one vectorised `grp[cols].transform("mean")` into

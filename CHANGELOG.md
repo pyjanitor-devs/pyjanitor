@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 
+## [v0.32.92] - 2026-12-29
+
 -   [BUG] `clean_names` cleans the values of a categorical column instead of raising `AttributeError`. - PR #1930 @NamanSingh69
+
 ## [v0.32.91] - 2026-12-29
 
 -   [INF] Move changelog entries that a merge left under an already released version into `[Unreleased]` before the release validation, so a stranded entry no longer blocks Auto-release. - PR #1961 @samukweku
@@ -821,7 +824,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.91...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.92...HEAD
+
+[v0.32.92]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.91...v0.32.92
 
 [v0.32.91]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...v0.32.91
 

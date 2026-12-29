@@ -33,7 +33,8 @@ def fill_direction(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use `pd.DataFrame.assign` instead.
+        Please use `pd.DataFrame.assign` instead;
+        see the examples below.
 
     Examples:
         >>> import pandas as pd
@@ -59,6 +60,36 @@ def fill_direction(df: pd.DataFrame, **kwargs: Any) -> pd.DataFrame:
         1     2   5.0   9.0  11.0  12.0
         2     3   6.0  10.0  11.0  13.0
         3     4   7.0  10.0  11.0  13.0
+
+        The same result in plain pandas, which is what to use going forward.
+        `down` is `ffill`, `up` is `bfill`, `downup` is `ffill` then `bfill`,
+        and `updown` is `bfill` then `ffill`:
+
+        >>> df.assign(
+        ...     col2=pd.col("col2").bfill(),
+        ...     col3=pd.col("col3").ffill(),
+        ...     col4=pd.col("col4").ffill().bfill(),
+        ...     col5=pd.col("col5").bfill().ffill(),
+        ... )
+           col1  col2  col3  col4  col5
+        0     1   5.0   8.0  11.0  12.0
+        1     2   5.0   9.0  11.0  12.0
+        2     3   6.0  10.0  11.0  13.0
+        3     4   7.0  10.0  11.0  13.0
+
+        For many columns with the same direction, build the keywords
+        with a dict comprehension:
+
+        >>> cols = ["col2", "col3"]
+        >>> df.assign(**{c: pd.col(c).ffill() for c in cols})
+           col1  col2  col3  col4  col5
+        0     1   NaN   8.0   NaN   NaN
+        1     2   5.0   9.0   NaN  12.0
+        2     3   6.0  10.0  11.0  13.0
+        3     4   7.0  10.0   NaN   NaN
+
+        `fill_direction` also raises `ValueError` for an unknown direction or
+        a missing column; `assign` does not check directions.
 
     Args:
         df: A pandas DataFrame.

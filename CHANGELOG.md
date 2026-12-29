@@ -4,6 +4,27 @@
 
 -   [DOC] Show pandas flags for values outside a fixed range. - Issue #708, PR #1931 @Ceylan-T
 
+## [v0.32.93] - 2026-12-29
+
+-   [BUG] `jitter` accepts pandas nullable numeric columns such as `Int64` and `Float64` instead of raising `TypeError: Cannot interpret 'Int64Dtype()' as a data type`. Other non-numeric columns, including nullable `boolean` and `timedelta64` columns, raise its "must be a numeric column" error. - PR #1958 @akhandagrwl-29
+
+## [v0.32.92] - 2026-12-29
+
+-   [BUG] `clean_names` cleans the values of a categorical column instead of raising `AttributeError`. - PR #1930 @NamanSingh69
+
+## [v0.32.91] - 2026-12-29
+
+-   [INF] Move changelog entries that a merge left under an already released version into `[Unreleased]` before the release validation, so a stranded entry no longer blocks Auto-release. - PR #1961 @samukweku
+-   [BUG] `encode_categorical` respects `sort` in any case, e.g. `"SORT"`, instead of ordering the categories by appearance. - PR #1921 @PedroFlores199
+-   [DOC] Show the plain pandas `assign` equivalent of `fill_direction` in its docstring. - Issue #1045, PR #1936 @samukweku
+-   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1890 @samukweku
+-   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1889 @samukweku
+-   [INF] Add brute-force tests of `conditional_join` and `join_agg` for equality plus overlap predicates on heavy-duplicate, nested, single-dominant-key and point-interval data, in closed and half-open form. - Issue #1843, PR #1869 @samukweku
+-   [DEPR] Add a deprecation warning for `transform_column` and `transform_columns`; use `pd.DataFrame.assign` with `pd.col`. The docstrings show the pandas equivalents. - PR #1851 @samukweku
+-   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign` (build the groupby from the frame you assign into), and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku
+-   [DOC] Add guidance to `DataFrameGroupBy.assign` on when it helps and when plain pandas is enough, with examples. - PR #1846 @samukweku
+-   [DOC] Clarify how to preserve missing-column validation when migrating `rename_column` and `rename_columns` to pandas `rename`. - Issue #1045, PR #1944 @Ceylan-T
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15
@@ -809,7 +830,13 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.93...HEAD
+
+[v0.32.93]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.92...v0.32.93
+
+[v0.32.92]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.91...v0.32.92
+
+[v0.32.91]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...v0.32.91
 
 [v0.32.90]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...v0.32.90
 

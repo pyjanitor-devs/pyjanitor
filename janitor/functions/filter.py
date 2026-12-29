@@ -269,6 +269,23 @@ def filter_date(
         >>> df.loc[pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])]
            a         dt
         1  6 2021-12-15
+
+        A single year and month is shorter as a period. When you list several
+        periods, pass `pd.Period` objects to `isin`; strings are not
+        converted and match nothing:
+
+        >>> df.loc[pd.col("dt").dt.to_period("M") == "2021-12"]
+           a         dt
+        1  6 2021-12-15
+        >>> periods = [pd.Period("2021-12"), pd.Period("2022-01")]
+        >>> df.loc[pd.col("dt").dt.to_period("M").isin(periods)]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `days` has no period form:
+
         >>> df.loc[pd.col("dt").dt.day.isin([3, 9])]
            a         dt
         2  7 2022-01-03

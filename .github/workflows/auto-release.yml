@@ -242,12 +242,12 @@ jobs:
             echo "Allowing changelog backfill sections for a manual backfill."
             pixi run python scripts/validate_changelog.py \
               --base "${{ env.previous_version }}" \
-              --head HEAD \
+              --head WORKTREE \
               --allow-backfill
           else
             pixi run python scripts/validate_changelog.py \
               --base "${{ env.previous_version }}" \
-              --head HEAD
+              --head WORKTREE
           fi
 
       - name: Ensure repo status is clean

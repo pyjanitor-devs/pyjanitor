@@ -196,3 +196,51 @@ def test_main_repairs_the_file_in_a_git_repository(tmp_path, monkeypatch, capsys
     assert changelog.read_text(encoding="utf-8") == _BASE.replace(
         "## [Unreleased]\n\n", "## [Unreleased]\n\n- stranded.\n\n", 1
     )
+
+
+def test_validator_sees_the_uncommitted_repair(tmp_path, monkeypatch):
+    """After the repair, ``--head WORKTREE`` passes and ``--head HEAD`` does not.
+
+    The release job repairs the file but only commits it later, so the
+    validation step must read the working tree.
+    """
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
+
+    git("init", "-q")
+    changelog = tmp_path / "CHANGELOG.md"
+    changelog.write_text(_BASE, encoding="utf-8")
+    git("add", "CHANGELOG.md")
+    git("commit", "-q", "-m", "release")
+    git("tag", "v1.1.0")
+    changelog.write_text(
+        _BASE.replace("- released two.\n", "- released two.\n- stranded.\n"),
+        encoding="utf-8",
+    )
+    git("commit", "-q", "-am", "merge a stale branch")
+    monkeypatch.chdir(tmp_path)
+
+    def validate(head: str) -> int:
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["validate_changelog.py", "--base", "v1.1.0", "--head", head],
+        )
+        try:
+            validate_changelog.main()
+        except SystemExit as exc:
+            return 1 if exc.code else 0
+        return 0
+
+    assert validate("WORKTREE") == 1
+    monkeypatch.setattr(sys, "argv", ["relocate", "--base", "v1.1.0"])
+    _MODULE.main()
+
+    assert validate("WORKTREE") == 0
+    assert validate("HEAD") == 1

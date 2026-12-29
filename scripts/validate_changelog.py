@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+from pathlib import Path
 from typing import NamedTuple
 
 _HUNK = re.compile(r"^@@ -(?P<old>\d+)(?:,\d+)? \+(?P<new>\d+)(?:,\d+)? @@")
@@ -144,8 +145,14 @@ def validate_changelog_diff(
     ]
 
 
+WORKTREE = "WORKTREE"
+
+
 def _git_diff(base: str, head: str) -> str:
-    """Return the uncolored changelog diff between two git revisions."""
+    """Return the uncolored changelog diff between a revision and a head.
+
+    ``head`` is a git revision, or ``WORKTREE`` for the file as it is on disk.
+    """
 
     result = subprocess.run(
         [
@@ -155,7 +162,7 @@ def _git_diff(base: str, head: str) -> str:
             "--unified=0",
             "--no-ext-diff",
             base,
-            head,
+            *([] if head == WORKTREE else [head]),
             "--",
             "CHANGELOG.md",
         ],
@@ -171,7 +178,11 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, help="base git revision")
-    parser.add_argument("--head", default="HEAD", help="head git revision")
+    parser.add_argument(
+        "--head",
+        default="HEAD",
+        help=f"head git revision, or {WORKTREE} to read CHANGELOG.md from disk",
+    )
     parser.add_argument(
         "--allow-backfill",
         action="store_true",
@@ -179,12 +190,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    head_result = subprocess.run(
-        ["git", "show", f"{args.head}:CHANGELOG.md"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    if args.head == WORKTREE:
+        head_text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+    else:
+        head_text = subprocess.run(
+            ["git", "show", f"{args.head}:CHANGELOG.md"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
     base_result = subprocess.run(
         ["git", "show", f"{args.base}:CHANGELOG.md"],
         check=True,
@@ -193,7 +207,7 @@ def main() -> None:
     )
     errors = validate_changelog_diff(
         base_result.stdout,
-        head_result.stdout,
+        head_text,
         _git_diff(args.base, args.head),
         allow_backfill=args.allow_backfill,
     )

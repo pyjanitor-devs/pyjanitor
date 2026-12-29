@@ -184,6 +184,7 @@ def test_refactored_methods_emit_one_future_warning():
         ),
         "transform_column": lambda: df.transform_column("value", lambda x: x + 1),
         "transform_columns": lambda: df.transform_columns(["value"], lambda x: x + 1),
+        "filter_string": lambda: df.filter_string("group", "a"),
         "ungroup": lambda: df.groupby("group").ungroup(),
     }
 

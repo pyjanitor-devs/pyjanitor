@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Clarify how to preserve missing-column validation when migrating `rename_column` and `rename_columns` to pandas `rename`. - Issue #1045, PR #1944 @Ceylan-T
+
 ## [v0.32.90] - 2026-12-26
 
 -   [BUG] Selecting a string label together with a non-string one, as in `coalesce("a", 0)`, no longer raises `KeyError` when the columns have mixed types. - PR #1940 @mrdevip15

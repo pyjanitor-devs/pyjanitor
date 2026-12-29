@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [DEPR] Add a deprecation warning for `filter_date`; use `pd.to_datetime` with `pd.Series.between` and the `.dt` accessor instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1889 @samukweku
 -   [INF] Add brute-force tests of `conditional_join` and `join_agg` for equality plus overlap predicates on heavy-duplicate, nested, single-dominant-key and point-interval data, in closed and half-open form. - Issue #1843, PR #1869 @samukweku
 -   [DEPR] Add a deprecation warning for `transform_column` and `transform_columns`; use `pd.DataFrame.assign` with `pd.col`. The docstrings show the pandas equivalents. - PR #1851 @samukweku
 -   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign` (build the groupby from the frame you assign into), and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku

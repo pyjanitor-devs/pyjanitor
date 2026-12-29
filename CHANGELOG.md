@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.93] - 2026-12-29
+
 -   [BUG] `jitter` accepts pandas nullable numeric columns such as `Int64` and `Float64` instead of raising `TypeError: Cannot interpret 'Int64Dtype()' as a data type`. Other non-numeric columns, including nullable `boolean` and `timedelta64` columns, raise its "must be a numeric column" error. - PR #1958 @akhandagrwl-29
 
 ## [v0.32.92] - 2026-12-29
@@ -826,7 +828,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.92...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.93...HEAD
+
+[v0.32.93]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.92...v0.32.93
 
 [v0.32.92]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.91...v0.32.92
 

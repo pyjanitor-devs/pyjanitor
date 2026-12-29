@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [DOC] Show in `groupby_agg` how to get the same result with a reusable pandas groupby and `assign` (build the groupby from the frame you assign into), and stop pointing to `transform_column`, which has no grouping. - PR #1847 @samukweku
 -   [DOC] Add guidance to `DataFrameGroupBy.assign` on when it helps and when plain pandas is enough, with examples. - PR #1846 @samukweku
 -   [DOC] Clarify how to preserve missing-column validation when migrating `rename_column` and `rename_columns` to pandas `rename`. - Issue #1045, PR #1944 @Ceylan-T
 

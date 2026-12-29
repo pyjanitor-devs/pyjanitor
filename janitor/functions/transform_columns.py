@@ -287,23 +287,21 @@ def transform_columns(
 
         The same results with plain pandas.
 
-        >>> cols = ["col1", "col2", "col3"]
-        >>> df.assign(**{c: pd.col(c).map(np.log10) for c in cols})
+        >>> all_cols = ["col1", "col2", "col3"]
+        >>> some_cols = ["col1", "col3"]
+        >>> new_names = {"col1": "transform1"}
+        >>> df.assign(**{c: pd.col(c).map(np.log10) for c in all_cols})
                col1      col2  col3
         0  0.698970  0.477121   1.0
         1  1.000000  0.778151   2.0
         2  1.176091  0.954243   3.0
-        >>> df.assign(**{f"{c}_log": pd.col(c).map(np.log10) for c in ["col1", "col3"]})
+        >>> df.assign(**{f"{c}_log": pd.col(c).map(np.log10) for c in some_cols})
            col1  col2  col3  col1_log  col3_log
         0     5     3    10  0.698970       1.0
         1    10     6   100  1.000000       2.0
         2    15     9  1000  1.176091       3.0
-        >>> new_names = {"col1": "transform1"}
         >>> df.assign(
-        ...     **{
-        ...         new_names.get(c, c): pd.col(c).map(np.log10)
-        ...         for c in ["col1", "col3"]
-        ...     }
+        ...     **{new_names.get(c, c): pd.col(c).map(np.log10) for c in some_cols}
         ... )
            col1  col2  col3  transform1
         0     5     3   1.0    0.698970

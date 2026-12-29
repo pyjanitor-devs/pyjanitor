@@ -736,6 +736,13 @@ def _index_dispatch(arg, df, axis):  # noqa: F811
                     index, (arg, fnmatch.translate(arg)), source="fnmatch"
                 )
             raise KeyError(f"No match was returned for '{arg}'") from exc
+    # column labels of mixed types, such as "a" and 0, give an object index;
+    # an exact string label must still be found there.
+    if index.dtype == object:
+        try:
+            return index.get_loc(arg)
+        except KeyError:
+            pass
     raise KeyError(f"No match was returned for '{arg}'")
 
 

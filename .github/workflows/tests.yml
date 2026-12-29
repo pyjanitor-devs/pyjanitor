@@ -21,6 +21,7 @@ on:
       - "pixi.lock"
       - "CHANGELOG.md"
       - "scripts/validate_changelog.py"
+      - "scripts/relocate_changelog_entries.py"
       - ".github/workflows/tests.yml"
 
 concurrency:

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [INF] Move changelog entries that a merge left under an already released version into `[Unreleased]` before the release validation, so a stranded entry no longer blocks Auto-release. - PR #TBD @samukweku
 -   [BUG] `encode_categorical` respects `sort` in any case, e.g. `"SORT"`, instead of ordering the categories by appearance. - PR #1921 @PedroFlores199
 -   [DOC] Show the plain pandas `assign` equivalent of `fill_direction` in its docstring. - Issue #1045, PR #1936 @samukweku
 -   [DEPR] Add a deprecation warning for `filter_string`; use `pd.Series.str.contains` instead. The docstring now shows the pandas equivalent of each option. - Issue #1045, PR #1890 @samukweku

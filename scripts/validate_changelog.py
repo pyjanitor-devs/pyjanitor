@@ -100,13 +100,8 @@ def _structural_line(text: str) -> bool:
     )
 
 
-def validate_changelog_diff(
-    base: str,
-    head: str,
-    diff: str,
-    allow_backfill: bool = False,
-) -> list[str]:
-    """Return errors for new entries outside ``[Unreleased]``.
+def misplaced_entries(base: str, head: str, diff: str) -> list[tuple[int, str]]:
+    """Return ``(line number, section)`` for entries outside ``[Unreleased]``.
 
     A paired replacement in the same historical section is treated as an edit
     to existing history, which permits typo fixes without permitting a new
@@ -115,9 +110,8 @@ def validate_changelog_diff(
 
     base_lines = base.splitlines()
     head_lines = head.splitlines()
-    errors = []
-    hunks = _parse_diff(diff)
-    for hunk in hunks:
+    misplaced = []
+    for hunk in _parse_diff(diff):
         for index, added in enumerate(hunk.added):
             if _structural_line(added.text):
                 continue
@@ -127,13 +121,27 @@ def validate_changelog_diff(
                 paired_removed is not None
                 and _section_at(base_lines, paired_removed.number) == section
             )
-            if section != "Unreleased" and not same_section_edit and not allow_backfill:
-                section_name = section or "no section"
-                errors.append(
-                    f"CHANGELOG.md:{added.number}: entry added under [{section_name}]; "
-                    "new entries must be under [Unreleased]"
-                )
-    return errors
+            if section != "Unreleased" and not same_section_edit:
+                misplaced.append((added.number, section or "no section"))
+    return misplaced
+
+
+def validate_changelog_diff(
+    base: str,
+    head: str,
+    diff: str,
+    allow_backfill: bool = False,
+) -> list[str]:
+    """Return errors for new entries outside ``[Unreleased]``."""
+
+    misplaced = misplaced_entries(base, head, diff)
+    if allow_backfill:
+        return []
+    return [
+        f"CHANGELOG.md:{number}: entry added under [{section}]; "
+        "new entries must be under [Unreleased]"
+        for number, section in misplaced
+    ]
 
 
 def _git_diff(base: str, head: str) -> str:

@@ -183,6 +183,13 @@ def filter_on(
 
 
 @pf.register_dataframe_method
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.to_datetime` with `pd.Series.between` "
+        "and the `.dt` accessor instead."
+    )
+)
 @deprecated_alias(column="column_name", start="start_date", end="end_date")
 def filter_date(
     df: pd.DataFrame,
@@ -195,7 +202,15 @@ def filter_date(
     column_date_options: Optional[Dict] = None,
     format: Optional[str] = None,  # skipcq: PYL-W0622
 ) -> pd.DataFrame:
-    """Filter a date-based column based on certain criteria.
+    """
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.to_datetime` with `pd.Series.between` and the `.dt`
+        accessor instead. See the examples below.
+
+    Filter a date-based column based on certain criteria.
 
     This method does not mutate the original DataFrame.
 
@@ -229,6 +244,56 @@ def filter_date(
         >>> df.filter_date("dt", years=[2021], months=[12])
            a         dt
         1  6 2021-12-15
+
+        The same filters in plain pandas, which is what to use going forward.
+        Cast the column to datetime once, then combine boolean masks.
+
+        >>> df = df.assign(dt=pd.to_datetime(df["dt"]))
+
+        `start_date` / `end_date` (both bounds are inclusive):
+
+        >>> df.loc[pd.col("dt").between("2021-12-01", "2022-01-05")]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+
+        Only `start_date`, or only `end_date`:
+
+        >>> df.loc[pd.col("dt") >= "2022-01-01"]
+           a         dt
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `years`, `months` and `days` (conditions are combined with AND):
+
+        >>> df.loc[pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])]
+           a         dt
+        1  6 2021-12-15
+        >>> df.loc[pd.col("dt").dt.day.isin([3, 9])]
+           a         dt
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `column_date_options` is just the keyword arguments of `pd.to_datetime`
+        for the column (here `dayfirst`), applied before filtering:
+
+        >>> df2 = pd.DataFrame({"dt": ["12/11/2021", "15/12/2021", "03/01/2022"]})
+        >>> df2.assign(dt=pd.to_datetime(df2["dt"], dayfirst=True)).loc[
+        ...     pd.col("dt").between("2021-12-01", "2022-01-05")
+        ... ]
+                  dt
+        1 2021-12-15
+        2 2022-01-03
+
+        `format` only parsed `start_date` and `end_date`. In pandas, parse the
+        bounds yourself with `pd.to_datetime(..., format=...)`:
+
+        >>> start = pd.to_datetime("01/12/2021", format="%d/%m/%Y")
+        >>> df.loc[pd.col("dt") >= start]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
 
     !!!note
 

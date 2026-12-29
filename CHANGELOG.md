@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `clean_names` cleans the values of a categorical column instead of raising `AttributeError`. - PR #1930 @NamanSingh69
 ## [v0.32.91] - 2026-12-29
 
 -   [INF] Move changelog entries that a merge left under an already released version into `[Unreleased]` before the release validation, so a stranded entry no longer blocks Auto-release. - PR #1961 @samukweku

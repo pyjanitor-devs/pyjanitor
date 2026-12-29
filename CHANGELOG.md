@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.91] - 2026-12-29
+
 -   [INF] Move changelog entries that a merge left under an already released version into `[Unreleased]` before the release validation, so a stranded entry no longer blocks Auto-release. - PR #1961 @samukweku
 -   [BUG] `encode_categorical` respects `sort` in any case, e.g. `"SORT"`, instead of ordering the categories by appearance. - PR #1921 @PedroFlores199
 -   [DOC] Show the plain pandas `assign` equivalent of `fill_direction` in its docstring. - Issue #1045, PR #1936 @samukweku
@@ -818,7 +820,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.91...HEAD
+
+[v0.32.91]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.90...v0.32.91
 
 [v0.32.90]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.89...v0.32.90
 

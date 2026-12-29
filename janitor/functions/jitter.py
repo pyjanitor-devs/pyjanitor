@@ -5,6 +5,7 @@ from typing import Hashable, Iterable, Optional
 import numpy as np
 import pandas as pd
 import pandas_flavor as pf
+from pandas.api.types import is_bool_dtype, is_numeric_dtype
 
 from janitor.utils import check
 
@@ -85,8 +86,10 @@ def jitter(
     # Check types
     check("scale", scale, [int, float])
 
-    # Check that `column_name` is a numeric column
-    if not np.issubdtype(df[column_name].dtype, np.number):
+    # Check that `column_name` is a numeric column. The pandas checks also
+    # accept nullable dtypes such as Int64, which np.issubdtype cannot read.
+    column = df[column_name]
+    if not is_numeric_dtype(column) or is_bool_dtype(column):
         raise TypeError(f"{column_name} must be a numeric column.")
 
     if scale <= 0:

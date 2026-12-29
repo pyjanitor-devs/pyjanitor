@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `jitter` accepts pandas nullable numeric columns such as `Int64` and `Float64` instead of raising `TypeError: Cannot interpret 'Int64Dtype()' as a data type`. Other non-numeric columns, including nullable `boolean` and `timedelta64` columns, raise its "must be a numeric column" error. - PR #1958 @akhandagrwl-29
+
 ## [v0.32.92] - 2026-12-29
 
 -   [BUG] `clean_names` cleans the values of a categorical column instead of raising `AttributeError`. - PR #1930 @NamanSingh69

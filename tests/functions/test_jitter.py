@@ -1,5 +1,7 @@
+import numpy as np
 import pandas as pd
 import pytest
+from pandas.testing import assert_series_equal
 
 from janitor.functions import jitter  # noqa: F401
 
@@ -125,3 +127,26 @@ def test_jitter_results():
         <= error_tolerance
     )
     assert abs((results["jittered"].std() - scale) / scale) <= error_tolerance
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("dtype", ["Int64", "Float64"])
+def test_jitter_nullable_dtype(dtype):
+    """Test that jitter accepts pandas nullable numeric columns."""
+    df = pd.DataFrame({"a": pd.array([3, 4, 5, None], dtype=dtype)})
+    expected = pd.DataFrame({"a": [3.0, 4.0, 5.0, np.nan]}).jitter(
+        column_name="a", dest_column_name="a_jit", scale=1, random_state=42
+    )
+    result = df.jitter(
+        column_name="a", dest_column_name="a_jit", scale=1, random_state=42
+    )
+    assert_series_equal(result["a_jit"], expected["a_jit"])
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("dtype", ["bool", "boolean"])
+def test_jitter_boolean_column(dtype):
+    """Test that boolean columns, nullable or not, are rejected."""
+    df = pd.DataFrame({"a": pd.array([True, False], dtype=dtype)})
+    with pytest.raises(TypeError, match="a must be a numeric column"):
+        df.jitter(column_name="a", dest_column_name="a_jit", scale=1)

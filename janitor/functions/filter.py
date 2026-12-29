@@ -274,6 +274,10 @@ def filter_date(
         2  7 2022-01-03
         3  8 2022-01-09
 
+        `filter_date` ignores an empty `years`, `months` or `days`, but in
+        pandas `isin([])` matches nothing, so leave the condition out when
+        the list is empty.
+
         `column_date_options` is just the keyword arguments of `pd.to_datetime`
         for the column (here `dayfirst`), applied before filtering:
 
@@ -289,6 +293,18 @@ def filter_date(
         bounds yourself with `pd.to_datetime(..., format=...)`:
 
         >>> start = pd.to_datetime("01/12/2021", format="%d/%m/%Y")
+        >>> df.loc[pd.col("dt") >= start]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `start_date` and `end_date` may be `datetime.date` objects in
+        `filter_date`. Pandas does not compare a datetime column with a
+        `date` and raises `TypeError`, so wrap it in `pd.Timestamp`:
+
+        >>> import datetime
+        >>> start = pd.Timestamp(datetime.date(2021, 12, 15))
         >>> df.loc[pd.col("dt") >= start]
            a         dt
         1  6 2021-12-15

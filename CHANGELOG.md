@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `currency_column_to_numeric` with `cleaning_style="accounting"` now returns `NaN` for empty strings instead of raising `ValueError`, and accepts spaces between the currency symbol and the number, as in `"($ 12.12)"`. - PR #1903 @senanurcetin
+
 ## [v0.32.93] - 2026-12-29
 
 -   [BUG] `jitter` accepts pandas nullable numeric columns such as `Int64` and `Float64` instead of raising `TypeError: Cannot interpret 'Int64Dtype()' as a data type`. Other non-numeric columns, including nullable `boolean` and `timedelta64` columns, raise its "must be a numeric column" error. - PR #1958 @akhandagrwl-29

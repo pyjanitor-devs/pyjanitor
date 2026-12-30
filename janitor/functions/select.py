@@ -286,6 +286,8 @@ def select_columns(
         invert: Whether or not to invert the selection.
             This will result in the selection
             of the complement of the columns provided.
+            On a grouped object, the grouping column is selected too
+            unless it is also listed in `*args`.
 
     Returns:
         A pandas DataFrame, Series, or GroupBy object, with the specified columns selected.

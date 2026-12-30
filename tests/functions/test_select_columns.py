@@ -501,6 +501,16 @@ def test_select_groupby_invert(dataframe):
     )
     actual = dataframe.groupby("a").select_columns("a", "cities", invert=True).first()
     assert_frame_equal(expected, actual)
+    with pytest.warns(FutureWarning):
+        actual_args = select(
+            dataframe.groupby("a"), "a", "cities", invert=True
+        ).first()
+    assert_frame_equal(expected, actual_args)
+    with pytest.warns(FutureWarning):
+        actual_cols = select(
+            dataframe.groupby("a"), columns=["a", "cities"], invert=True
+        ).first()
+    assert_frame_equal(expected, actual_cols)
 
 
 @pytest.mark.xfail(reason="select function deprecated")

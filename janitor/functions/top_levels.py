@@ -24,10 +24,14 @@ def _get_level_groups(
 
     if middle_levels is not None and len(middle_levels) > 30:
         middle_levels = f"<<< Middle Group ({num_levels - 2 * n} categories) >>>"
-    if len(top_levels) > 30:
-        top_levels = f"{top_levels[:27]}..."
-    if len(bottom_levels) > 30:
-        bottom_levels = f"{bottom_levels[:27]}..."
+
+    short_top = f"{top_levels[:27]}..." if len(top_levels) > 30 else top_levels
+    short_bottom = (
+        f"{bottom_levels[:27]}..." if len(bottom_levels) > 30 else bottom_levels
+    )
+    # Keep the full labels if the shortened ones would look the same
+    if short_top != short_bottom:
+        top_levels, bottom_levels = short_top, short_bottom
 
     return {"top": top_levels, "mid": middle_levels, "bot": bottom_levels}
 

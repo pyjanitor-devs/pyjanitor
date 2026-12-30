@@ -126,3 +126,18 @@ def test_get_level_groups_truncation():
     assert groups_n2["bot"] == "bbbbbbbbbbbbbbbbb, hhhhhhhh..."
     assert len(groups_n2["top"]) == 30
     assert len(groups_n2["bot"]) == 30
+
+
+def test_top_levels_long_names_with_the_same_start():
+    """The groups stay apart if their names only differ after 27 characters."""
+    levels = [
+        "Household income per year: under 20,000",
+        "Household income per year: 20,000 to 60,000",
+        "Household income per year: over 60,000",
+    ]
+    fac = pd.Categorical([*levels, levels[0]], categories=levels)
+    result = janitor.top_levels(fac, n=1)
+
+    middle = "<<< Middle Group (1 categories) >>>"
+    assert result["level"].tolist() == [levels[0], middle, levels[2]]
+    assert result["n"].tolist() == [2, 1, 1]

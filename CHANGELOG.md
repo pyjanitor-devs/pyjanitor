@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `chisq_test` and `fisher_test` leave out rows and columns that were removed from an adorned tabyl. They used to test all stored counts. - PR #1939 @M-Colley
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

@@ -55,6 +55,33 @@ def _drop_totals(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def _original_counts(df: pd.DataFrame) -> pd.DataFrame:
+    """Counts stored by `adorn_*`, limited to the rows and columns of `df`.
+
+    All stored counts are kept if a label of `df` is not among them,
+    for example after renaming.
+    """
+    counts = df.attrs.get("_original_counts")
+    if counts is None:
+        return df.copy()
+
+    identifiers = pd.Index(counts.iloc[:, 0])
+    if identifiers.is_unique:
+        rows = df.iloc[:, 0]
+        # A missing label in a nullable column is NA in `rows != "Total"`.
+        rows = identifiers.get_indexer(rows[~rows.isin(["Total"])])
+        if (rows >= 0).all():
+            counts = counts.iloc[rows]
+
+    if counts.columns.is_unique:
+        names = df.columns[1:]
+        columns = counts.columns.get_indexer(names[names != "Total"])
+        if (columns > 0).all():
+            counts = counts.iloc[:, [0, *columns]]
+
+    return counts
+
+
 def _validate_two_way_tabyl(df: pd.DataFrame, func_name: str) -> None:
     if df.shape[1] < 3 or df.shape[0] < 2:
         raise ValueError(
@@ -118,7 +145,8 @@ def chisq_test(df: pd.DataFrame, tabyl_results: bool = True) -> ChiSqTestResult:
 
     This method expects a two-way frequency table created via ``tabyl``.
     If totals are present (via ``adorn_totals``), they are removed with a
-    warning before the test is run.
+    warning before the test is run. After other ``adorn_*`` functions, the
+    test uses the original counts of the rows and columns left in ``df``.
 
     Examples:
         >>> import pandas as pd
@@ -139,8 +167,7 @@ def chisq_test(df: pd.DataFrame, tabyl_results: bool = True) -> ChiSqTestResult:
     """
     check("tabyl_results", tabyl_results, [bool])
 
-    counts_df = df.attrs.get("_original_counts", df)
-    counts_df = counts_df.copy()
+    counts_df = _original_counts(df)
     _warn_if_totals(df, "chisq_test", counts_df)
     counts_df = _drop_totals(counts_df)
     _validate_two_way_tabyl(counts_df, "chisq_test")
@@ -195,7 +222,8 @@ def fisher_test(df: pd.DataFrame) -> FisherTestResult:
 
     This method expects a 2x2 frequency table created via ``tabyl``.
     If totals are present (via ``adorn_totals``), they are removed with a
-    warning before the test is run.
+    warning before the test is run. After other ``adorn_*`` functions, the
+    test uses the original counts of the rows and columns left in ``df``.
 
     Examples:
         >>> import pandas as pd
@@ -211,8 +239,7 @@ def fisher_test(df: pd.DataFrame) -> FisherTestResult:
     Returns:
         A FisherTestResult with the odds ratio and p-value.
     """
-    counts_df = df.attrs.get("_original_counts", df)
-    counts_df = counts_df.copy()
+    counts_df = _original_counts(df)
     _warn_if_totals(df, "fisher_test", counts_df)
     counts_df = _drop_totals(counts_df)
     _validate_two_way_tabyl(counts_df, "fisher_test")

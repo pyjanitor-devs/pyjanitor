@@ -48,6 +48,42 @@ def test_chisq_test_with_totals_warns(simple_df):
 
 
 @pytest.mark.functions
+@pytest.mark.parametrize(
+    "labels",
+    [["a", "b", "c"], pd.array(["a", "b", None], dtype="string")],
+    ids=["str", "string with missing label"],
+)
+def test_tabyl_tests_use_only_remaining_rows_and_columns(labels):
+    """Rows and columns removed after adorning are left out of the test."""
+    counts = pd.DataFrame(
+        {"g": labels, "x": [25, 5, 15], "y": [5, 25, 15], "z": [7, 8, 9]}
+    )
+
+    subset = counts.adorn_percentages("row").iloc[[0, 2], [0, 1, 2]]
+    chisq = subset.chisq_test()
+    fisher = subset.fisher_test()
+
+    observed = [[25, 5], [15, 15]]
+    assert chisq.pvalue == pytest.approx(stats.chi2_contingency(observed).pvalue)
+    assert fisher.pvalue == pytest.approx(stats.fisher_exact(observed)[1])
+    pd.testing.assert_frame_equal(
+        chisq.observed.reset_index(drop=True),
+        counts.iloc[[0, 2], [0, 1, 2]].reset_index(drop=True),
+    )
+
+
+@pytest.mark.functions
+def test_chisq_test_uses_all_counts_after_renaming_labels():
+    """Stored counts are not limited by labels that they do not contain."""
+    counts = pd.DataFrame({"g": ["a", "b"], "x": [25, 5], "y": [5, 25]})
+    renamed = counts.adorn_percentages("row").replace({"g": {"a": "A"}})
+
+    result = renamed.rename(columns={"x": "X"}).chisq_test()
+
+    pd.testing.assert_frame_equal(result.observed, counts)
+
+
+@pytest.mark.functions
 def test_chisq_test_requires_two_way(simple_df):
     """Test chisq_test raises on a 1-way tabyl."""
     one_way = simple_df.tabyl("row")

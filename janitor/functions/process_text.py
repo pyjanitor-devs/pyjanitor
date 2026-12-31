@@ -18,7 +18,7 @@ from janitor.utils import (
 @refactored_function(
     message=(
         "This function will be deprecated in a 1.x release. "
-        "Please use `jn.transform_columns` instead."
+        "Please use `pd.DataFrame.assign` with `pd.col` instead."
     )
 )
 @deprecated_alias(column="column_name")
@@ -35,16 +35,14 @@ def process_text(
     along with keyword arguments, if any, to the function.
 
     This modifies an existing column; it does not create a new column;
-    new columns can be created via pyjanitor's
-    [`transform_columns`][janitor.functions.transform_columns.transform_columns].
+    new columns can be created via `pd.DataFrame.assign`.
 
     A list of all the string methods in Pandas can be accessed [here](https://pandas.pydata.org/docs/user_guide/text.html#method-summary).
 
     !!!note
 
         This function will be deprecated in a 1.x release.
-        Please use [`jn.transform_column`][janitor.functions.transform_columns.transform_column]
-        instead.
+        Please use `pd.DataFrame.assign` with `pd.col` instead.
 
     Examples:
         >>> import pandas as pd

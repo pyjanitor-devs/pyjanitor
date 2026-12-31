@@ -1391,6 +1391,33 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "mrdevip15",
+      "name": "krikil",
+      "avatar_url": "https://avatars.githubusercontent.com/u/69381800?v=4",
+      "profile": "https://github.com/mrdevip15",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "alirezatheh",
+      "name": "Alireza Hosseini",
+      "avatar_url": "https://avatars.githubusercontent.com/u/17493246?v=4",
+      "profile": "https://github.com/alirezatheh",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "M-Colley",
+      "name": "Mark Colley",
+      "avatar_url": "https://avatars.githubusercontent.com/u/39366189?v=4",
+      "profile": "https://github.com/M-Colley",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "badgeTemplate": "<img alt=\"All Contributors: {{contributorCount}}\" src=\"https://img.shields.io/github/all-contributors/{{projectOwner}}/{{projectName}}?color=ee8449&style=flat-square\">",

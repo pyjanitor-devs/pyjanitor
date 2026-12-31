@@ -523,6 +523,11 @@ Thanks goes to these wonderful people who have contributed to pyjanitor:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/teeps-heisenberg"><img src="https://avatars.githubusercontent.com/u/78163416?v=4&size=100" width="100px" height="100px" alt="Abdullah Malik"/><br /><sub><b>Abdullah Malik</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=teeps-heisenberg" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/kk376"><img src="https://avatars.githubusercontent.com/u/38453569?v=4&size=100" width="100px" height="100px" alt="Kushagra Kumar"/><br /><sub><b>Kushagra Kumar</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=kk376" title="Code">💻</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mrdevip15"><img src="https://avatars.githubusercontent.com/u/69381800?v=4&size=100" width="100px" height="100px" alt="krikil"/><br /><sub><b>krikil</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=mrdevip15" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/alirezatheh"><img src="https://avatars.githubusercontent.com/u/17493246?v=4&size=100" width="100px" height="100px" alt="Alireza Hosseini"/><br /><sub><b>Alireza Hosseini</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=alirezatheh" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/M-Colley"><img src="https://avatars.githubusercontent.com/u/39366189?v=4&size=100" width="100px" height="100px" alt="Mark Colley"/><br /><sub><b>Mark Colley</b></sub></a><br /><a href="https://github.com/pyjanitor-devs/pyjanitor/commits?author=M-Colley" title="Code">💻</a></td>
+    </tr>
   </tbody>
 </table>
 

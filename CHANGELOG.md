@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] Preserve row selection in `groupby_topk` for duplicate index labels and `MultiIndex` row indices. - Issue #1863
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

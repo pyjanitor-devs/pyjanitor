@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `limit_column_characters` skips suffixes that would create duplicate column names. - PR #TBD @ivanho-git
+
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

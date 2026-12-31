@@ -47,3 +47,21 @@ def test_limit_column_characters_all_unique(dataframe):
     assert df.columns[2] == "de"
     assert df.columns[3] == "an"
     assert df.columns[4] == "ci"
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("separator", ["_", ".", ""])
+def test_limit_column_characters_reserves_existing_suffixes(dataframe, separator):
+    first = f"a{separator}1"
+    second = f"a{separator}2"
+    dataframe.columns = ["a", "a", first, second, "a"]
+
+    result = dataframe.limit_column_characters(3, separator)
+
+    assert list(result.columns) == [
+        "a",
+        f"a{separator}3",
+        first,
+        second,
+        f"a{separator}4",
+    ]

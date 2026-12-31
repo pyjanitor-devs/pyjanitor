@@ -18,7 +18,8 @@ def limit_column_characters(
 
     Method chaining will truncate all columns to a given length and append
     a given separator character with the index of duplicate columns, except
-    for the first distinct column name.
+    for the first distinct column name. Suffixes skip names already present
+    after truncation or assigned to earlier duplicates.
 
     Examples:
         >>> import pandas as pd
@@ -71,20 +72,18 @@ def limit_column_characters(
         df.columns = col_names
         return df
 
-    for col_name_to_check in col_name_set:
-        count = 0
-        for idx, col_name in enumerate(col_names):
-            if col_name_to_check == col_name:
-                col_name_count[idx] = count
-                count += 1
-
     final_col_names = []
-    for idx, col_name in enumerate(col_names):
-        if col_name_count[idx] > 0:
-            col_name_to_append = col_name + col_separator + str(col_name_count[idx])
-            final_col_names.append(col_name_to_append)
-        else:
-            final_col_names.append(col_name)
+    for name in col_names:
+        count = col_name_count.get(name, 0)
+        candidate = name
+        if count:
+            candidate = f"{name}{col_separator}{count}"
+            while candidate in col_name_set:
+                count += 1
+                candidate = f"{name}{col_separator}{count}"
+            col_name_set.add(candidate)
+        col_name_count[name] = count + 1
+        final_col_names.append(candidate)
 
     df.columns = final_col_names
     return df

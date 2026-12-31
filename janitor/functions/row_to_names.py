@@ -150,6 +150,10 @@ def _row_to_names_dispatch(  # noqa: F811
         return df_.reset_index(drop=True)
 
     len_df = len(df_)
+    if row_numbers < 0:
+        # iloc accepted a position counted from the end;
+        # the ranges below need it counted from the start
+        row_numbers += len_df
     arrays = [arr._values for _, arr in df_.items()]
     if remove_rows_above and remove_rows:
         indexer = np.arange(row_numbers + 1, len_df)

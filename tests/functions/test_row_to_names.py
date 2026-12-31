@@ -135,3 +135,23 @@ def test_row_to_names_delete_the_row_with_resetting_index(dataframe):
     df = dataframe.row_to_names(2, remove_rows=True, reset_index=True)
     expected_index = pd.RangeIndex(start=0, stop=8, step=1)
     pd.testing.assert_index_equal(df.index, expected_index)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "remove_rows, remove_rows_above",
+    [(True, False), (False, True), (True, True)],
+)
+@pytest.mark.parametrize("reset_index", [False, True])
+def test_row_to_names_negative_integer(
+    dataframe, remove_rows, remove_rows_above, reset_index
+):
+    "Test that a negative row number counts from the end, like a positive one."
+    kwargs = {
+        "remove_rows": remove_rows,
+        "remove_rows_above": remove_rows_above,
+        "reset_index": reset_index,
+    }
+    expected = dataframe.row_to_names(len(dataframe) - 2, **kwargs)
+    result = dataframe.row_to_names(-2, **kwargs)
+    pd.testing.assert_frame_equal(result, expected)

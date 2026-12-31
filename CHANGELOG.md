@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `pd.concat`, `merge` and `join` accept tables returned by `adorn_percentages` and the other `adorn_*` functions. They used to raise `ValueError`. - PR #1942 @M-Colley
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

@@ -276,11 +276,11 @@ def adorn_percentages(
     elif denominator == "col":
         for col in numeric_cols:
             col_total = df[col].sum(skipna=na_rm)
-            if col_total != 0:
+            if pd.isna(col_total) or col_total != 0:
                 df[col] = df[col] / col_total
     else:  # "all"
-        grand_total = df[numeric_cols].sum(skipna=na_rm).sum()
-        if grand_total != 0:
+        grand_total = df[numeric_cols].sum(skipna=na_rm).sum(skipna=na_rm)
+        if pd.isna(grand_total) or grand_total != 0:
             for col in numeric_cols:
                 df[col] = df[col] / grand_total
 

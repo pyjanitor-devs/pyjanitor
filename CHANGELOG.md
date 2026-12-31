@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `adorn_ns` keeps each stored count with its row identifier after rows are sorted or filtered. It used to attach the counts of other rows. - PR #1938 @M-Colley
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

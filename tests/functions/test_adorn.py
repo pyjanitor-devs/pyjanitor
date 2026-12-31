@@ -751,3 +751,39 @@ def test_adorn_formatting_on_dataframe_with_no_columns(call):
 
     assert result.shape == (0, 0)
     assert list(result.columns) == []
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("order", [[1, 2, 0], [2, 0], [1]])
+def test_adorn_ns_follows_reordered_and_filtered_rows(order):
+    """Stored counts stay with their row after sorting or filtering."""
+    df = pd.DataFrame({"g": ["a", "b", "c"], "x": [1, 30, 5], "y": [9, 10, 15]})
+    formatted = df.adorn_percentages("row").adorn_pct_formatting()
+
+    result = formatted.iloc[order].adorn_ns()
+
+    expected = pd.DataFrame(
+        {
+            "g": ["a", "b", "c"],
+            "x": ["10.0% (1)", "75.0% (30)", "25.0% (5)"],
+            "y": ["90.0% (9)", "25.0% (10)", "75.0% (15)"],
+        }
+    )
+    pd.testing.assert_frame_equal(result, expected.iloc[order])
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    ("stored", "current"),
+    [([0, 1, 2], [1, 2, 3]), ([1, 1, 2], [1, 1, 2])],
+    ids=["changed", "repeated"],
+)
+def test_adorn_ns_matches_by_position_without_usable_identifiers(stored, current):
+    """Unmoved rows keep their counts if identifiers cannot locate them."""
+    df = pd.DataFrame({"g": stored, "x": [1, 30, 5], "y": [9, 10, 15]})
+    formatted = df.adorn_percentages("row").adorn_pct_formatting()
+
+    result = formatted.assign(g=current).adorn_ns()
+
+    assert result["x"].tolist() == ["10.0% (1)", "75.0% (30)", "25.0% (5)"]
+    assert result["y"].tolist() == ["90.0% (9)", "25.0% (10)", "75.0% (15)"]

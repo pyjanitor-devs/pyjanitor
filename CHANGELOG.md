@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+-   [BUG] `deconcatenate_column` raises the documented `JanitorError` when the number of `new_column_names` does not match the split columns, instead of `TypeError: object of type 'int' has no len()`. - PR #1964 @Jelly-RayTian
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29

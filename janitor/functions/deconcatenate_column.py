@@ -128,7 +128,7 @@ def deconcatenate_column(
 
     if not len(new_column_names) == df_deconcat.shape[1]:
         raise JanitorError(
-            f"You need to provide {len(df_deconcat.shape[1])} names "
+            f"You need to provide {df_deconcat.shape[1]} names "
             "to `new_column_names`"
         )
 

@@ -187,7 +187,7 @@ jobs:
 
       - name: Setup Pixi Environment
         if: steps.check_release.outputs.release_complete == 'false'
-        uses: prefix-dev/setup-pixi@v0.11.3
+        uses: prefix-dev/setup-pixi@v0.11.4
         with:
           pixi-version: latest
           cache: true
@@ -227,6 +227,13 @@ jobs:
           echo "version_name: ${{ env.VERSION_NAME }}"
           echo "version_number: v${{ env.version_number }}"
 
+      - name: Move changelog entries stranded under a released version
+        if: steps.check_release.outputs.release_complete == 'false' && steps.check_release.outputs.existing_release_tag == 'false' && github.event.inputs.allow_changelog_backfill != 'true'
+        run: |
+          set -euo pipefail
+          pixi run python scripts/relocate_changelog_entries.py \
+            --base "${{ env.previous_version }}"
+
       - name: Validate changelog entries since previous release
         if: steps.check_release.outputs.release_complete == 'false' && steps.check_release.outputs.existing_release_tag == 'false'
         run: |
@@ -235,12 +242,12 @@ jobs:
             echo "Allowing changelog backfill sections for a manual backfill."
             pixi run python scripts/validate_changelog.py \
               --base "${{ env.previous_version }}" \
-              --head HEAD \
+              --head WORKTREE \
               --allow-backfill
           else
             pixi run python scripts/validate_changelog.py \
               --base "${{ env.previous_version }}" \
-              --head HEAD
+              --head WORKTREE
           fi
 
       - name: Ensure repo status is clean

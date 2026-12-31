@@ -14,6 +14,12 @@ from janitor.utils import (
 
 
 @pf.register_dataframe_method
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.Series.str.contains` instead."
+    )
+)
 @deprecated_alias(column="column_name")
 def filter_string(
     df: pd.DataFrame,
@@ -25,13 +31,20 @@ def filter_string(
     na: Any = None,
     regex: bool = True,
 ) -> pd.DataFrame:
-    """Filter a string-based column according to whether it contains a substring.
+    """
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.Series.str.contains` instead. See the examples below.
+
+    Filter a string-based column according to whether it contains a substring.
 
     This is super sugary syntax that builds on top of `pandas.Series.str.contains`.
     It is meant to be the method-chaining equivalent of the following:
 
     ```python
-    df = df[df[column_name].str.contains(search_string)]
+    df = df.loc[pd.col(column_name).str.contains(search_string)]
     ```
 
     This method does not mutate the original DataFrame.
@@ -69,6 +82,53 @@ def filter_string(
         ... )
                Name
         0  JoseChen
+
+        The same filters in plain pandas, which is what to use going forward.
+        Build a boolean mask with `Series.str.contains` and index with it.
+
+        `search_string` (a regex by default) and `case`:
+
+        >>> df = pd.DataFrame({"a": range(3, 6), "b": ["bear", "peeL", "sail"]})
+        >>> df.loc[pd.col("b").str.contains("ee")]
+           a     b
+        1  4  peeL
+        >>> df.loc[pd.col("b").str.contains("L", case=False)]
+           a     b
+        1  4  peeL
+        2  5  sail
+
+        `flags` are the `re` flags:
+
+        >>> import re
+        >>> df.loc[pd.col("b").str.contains("l", flags=re.IGNORECASE)]
+           a     b
+        1  4  peeL
+        2  5  sail
+
+        `regex=False` treats `search_string` as a literal, and `complement=True`
+        is `~` on the mask:
+
+        >>> names = pd.DataFrame({"Name": ["JoseChen", "Brian.Salvi"]})
+        >>> names.loc[~pd.col("Name").str.contains(".", regex=False)]
+               Name
+        0  JoseChen
+
+        `na` fills missing values in the mask, which decides whether those
+        rows are kept:
+
+        >>> missing = pd.DataFrame({"b": ["bear", None, "peel"]})
+        >>> missing.loc[pd.col("b").str.contains("ee", na=False)]
+              b
+        2  peel
+        >>> missing.loc[pd.col("b").str.contains("ee", na=True)]
+              b
+        1   NaN
+        2  peel
+
+        Without `na`, a missing value in the default `str` dtype counts as no
+        match, so it is dropped, and kept by `~` (`complement=True`). In an
+        `object` column the mask holds missing values and indexing with it
+        raises `ValueError`, so pass `na`.
 
     Args:
         df: A pandas DataFrame.
@@ -183,6 +243,13 @@ def filter_on(
 
 
 @pf.register_dataframe_method
+@refactored_function(
+    message=(
+        "This function will be deprecated in a 1.x release. "
+        "Please use `pd.to_datetime` with `pd.Series.between` "
+        "and the `.dt` accessor instead."
+    )
+)
 @deprecated_alias(column="column_name", start="start_date", end="end_date")
 def filter_date(
     df: pd.DataFrame,
@@ -195,7 +262,15 @@ def filter_date(
     column_date_options: Optional[Dict] = None,
     format: Optional[str] = None,  # skipcq: PYL-W0622
 ) -> pd.DataFrame:
-    """Filter a date-based column based on certain criteria.
+    """
+
+    !!!warning
+
+        This function will be deprecated in a 1.x release;
+        use `pd.to_datetime` with `pd.Series.between` and the `.dt`
+        accessor instead. See the examples below.
+
+    Filter a date-based column based on certain criteria.
 
     This method does not mutate the original DataFrame.
 
@@ -229,6 +304,89 @@ def filter_date(
         >>> df.filter_date("dt", years=[2021], months=[12])
            a         dt
         1  6 2021-12-15
+
+        The same filters in plain pandas, which is what to use going forward.
+        Cast the column to datetime once, then combine boolean masks.
+
+        >>> df = df.assign(dt=pd.to_datetime(df["dt"]))
+
+        `start_date` / `end_date` (both bounds are inclusive):
+
+        >>> df.loc[pd.col("dt").between("2021-12-01", "2022-01-05")]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+
+        Only `start_date`, or only `end_date`:
+
+        >>> df.loc[pd.col("dt") >= "2022-01-01"]
+           a         dt
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `years`, `months` and `days` (conditions are combined with AND):
+
+        >>> df.loc[pd.col("dt").dt.year.isin([2021]) & pd.col("dt").dt.month.isin([12])]
+           a         dt
+        1  6 2021-12-15
+
+        A single year and month is shorter as a period. When you list several
+        periods, pass `pd.Period` objects to `isin`; strings are not
+        converted and match nothing:
+
+        >>> df.loc[pd.col("dt").dt.to_period("M") == "2021-12"]
+           a         dt
+        1  6 2021-12-15
+        >>> periods = [pd.Period("2021-12"), pd.Period("2022-01")]
+        >>> df.loc[pd.col("dt").dt.to_period("M").isin(periods)]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `days` has no period form:
+
+        >>> df.loc[pd.col("dt").dt.day.isin([3, 9])]
+           a         dt
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `filter_date` ignores an empty `years`, `months` or `days`, but in
+        pandas `isin([])` matches nothing, so leave the condition out when
+        the list is empty.
+
+        `column_date_options` is just the keyword arguments of `pd.to_datetime`
+        for the column (here `dayfirst`), applied before filtering:
+
+        >>> df2 = pd.DataFrame({"dt": ["12/11/2021", "15/12/2021", "03/01/2022"]})
+        >>> df2.assign(dt=pd.to_datetime(df2["dt"], dayfirst=True)).loc[
+        ...     pd.col("dt").between("2021-12-01", "2022-01-05")
+        ... ]
+                  dt
+        1 2021-12-15
+        2 2022-01-03
+
+        `format` only parsed `start_date` and `end_date`. In pandas, parse the
+        bounds yourself with `pd.to_datetime(..., format=...)`:
+
+        >>> start = pd.to_datetime("01/12/2021", format="%d/%m/%Y")
+        >>> df.loc[pd.col("dt") >= start]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
+
+        `start_date` and `end_date` may be `datetime.date` objects in
+        `filter_date`. Pandas does not compare a datetime column with a
+        `date` and raises `TypeError`, so wrap it in `pd.Timestamp`:
+
+        >>> import datetime
+        >>> start = pd.Timestamp(datetime.date(2021, 12, 15))
+        >>> df.loc[pd.col("dt") >= start]
+           a         dt
+        1  6 2021-12-15
+        2  7 2022-01-03
+        3  8 2022-01-09
 
     !!!note
 

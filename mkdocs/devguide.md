@@ -80,16 +80,14 @@ This helps:
 
 Create a new branch from an up-to-date `upstream/dev`.
 See [Keeping your branch current](#keeping-your-branch-current)
-for the one-time `upstream` setup and the update recipes.
+for the recipes that keep your branches up to date.
+The first command adds the `upstream` remote if this clone has none yet.
 `--no-track` leaves the branch untracked,
 so later pushes name your fork (`origin`) explicitly.
-The cost is that `git status` shows no ahead/behind information
-and a bare `git pull` has no upstream to pull from.
-`git push --force-with-lease` also compares against `origin/<branch>`,
-so run `git fetch origin` first
-when the branch was pushed from another clone.
 
 ```bash
+git remote get-url upstream >/dev/null 2>&1 || \
+  git remote add upstream https://github.com/pyjanitor-devs/pyjanitor.git
 git fetch upstream
 git checkout --no-track -b <name-of-your-bugfix-or-feature> upstream/dev
 ```
@@ -246,9 +244,10 @@ Commit or stash uncommitted work first.
 and the commits that exist only on local `dev`:
 
 ```bash
-git fetch upstream
-git reset --hard upstream/dev
-git push origin dev
+git checkout dev &&
+  git fetch upstream &&
+  git reset --hard upstream/dev &&
+  git push origin dev
 ```
 
 If `git push origin dev` is rejected,
@@ -285,6 +284,9 @@ An IDE or a background fetch can refresh that ref without you noticing,
 which silently defeats the lease:
 the push then overwrites work on the fork you meant to protect.
 Run `git fetch origin` yourself and push right after.
+The explicit form
+`git push --force-with-lease=<branch>:<sha> origin <branch>`
+checks the SHA you intend, so a background fetch cannot refresh it first.
 
 GitHub's **Sync fork** button updates the fork's `dev` branch on GitHub
 from `upstream/dev`.

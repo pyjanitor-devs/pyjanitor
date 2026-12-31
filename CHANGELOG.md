@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `row_to_names` with a negative row number, such as `-1`, counts from the end with `remove_rows_above=True`, alone or with `remove_rows=True`, instead of repeating the header row and keeping the rows above it. - PR #1965 @akhandagrwl-29
+
 ## [v0.32.93] - 2026-12-29
 
 -   [BUG] `jitter` accepts pandas nullable numeric columns such as `Int64` and `Float64` instead of raising `TypeError: Cannot interpret 'Int64Dtype()' as a data type`. Other non-numeric columns, including nullable `boolean` and `timedelta64` columns, raise its "must be a numeric column" error. - PR #1958 @akhandagrwl-29

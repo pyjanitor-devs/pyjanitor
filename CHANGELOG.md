@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] polars `row_to_names` with a negative row number, such as `-1`, removes the header row with `remove_rows=True`, and with `remove_rows_above=True` as well, instead of keeping every row. - PR #1971 @Rodrigo-Palma
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

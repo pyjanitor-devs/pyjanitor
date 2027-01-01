@@ -1,5 +1,6 @@
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 import janitor.polars  # noqa: F401
 
@@ -153,3 +154,23 @@ def test_row_to_names_not_a_slice_remove_rows_above(df):
         ValueError, match=r"The remove_rows_above argument is applicable.+"
     ):
         df.row_to_names([1, 3], remove_rows_above=True)
+
+
+@pytest.mark.parametrize(
+    "row_numbers, positive, remove_rows, remove_rows_above",
+    [
+        (-1, 8, True, False),
+        (-1, 8, False, True),
+        (-1, 8, True, True),
+        ([-1], [8], True, False),
+        ([-3, -2], [6, 7], True, False),
+    ],
+)
+def test_row_to_names_negative_row_numbers(
+    df, row_numbers, positive, remove_rows, remove_rows_above
+):
+    "Test that negative row numbers count from the end, as in pandas."
+    kwargs = {"remove_rows": remove_rows, "remove_rows_above": remove_rows_above}
+    expected = df.row_to_names(positive, **kwargs)
+    result = df.row_to_names(row_numbers, **kwargs)
+    assert_frame_equal(result, expected)

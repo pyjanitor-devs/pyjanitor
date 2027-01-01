@@ -60,6 +60,28 @@ def test_coalesce_without_delete():
     assert_frame_equal(result, expected)
 
 
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "index",
+    [
+        [0, 1, 2],
+        [2, 0, 1],
+        [10, 20, 30],
+        ["x", "y", "z"],
+        [0, 0, 1],
+        pd.MultiIndex.from_tuples([("x", 1), ("x", 2), ("y", 1)]),
+        pd.date_range("2024-01-01", periods=3),
+    ],
+)
+def test_coalesce_nullable_integers_any_index(index):
+    """The index does not matter if a row is missing in every column."""
+    df = pd.DataFrame(
+        {"a": [1, None, None], "b": [None, 8, None]}, index=index, dtype="Int64"
+    )
+    expected = df.assign(a=pd.array([1, 8, None], dtype="Int64"))
+    assert_frame_equal(df.coalesce("a", "b"), expected)
+
+
 def test_coalesce_duplicate_columns():
     """
     Test output on duplicate columns.

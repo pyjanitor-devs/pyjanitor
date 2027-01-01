@@ -1133,10 +1133,22 @@ and <code>reindex</code>; this is also the only case <code>asfreq</code> cannot 
 </code></pre></div>
         <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><code>reindex</code> and <code>asfreq</code> keep only the rows that lie on the
-frequency grid, as does this function. Timestamps that are off the
-grid are dropped, not moved. <code>DataFrame.resample</code> snaps
-them to the grid instead, but it needs an aggregation.</p>
+<p>This function raises a <code>ValueError</code> if an index timestamp between
+the bounds is not on the frequency grid. <code>asfreq</code> and <code>reindex</code> do
+not check this: they drop such rows silently, as they do for any
+timestamp outside the bounds. To keep the check, compare the index
+with the grid before you reindex:</p>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>grid = pd.date_range(df.index.min(), df.index.max(), freq="1h")
+bool(df.index.difference(grid).empty)
+True</p>
+</blockquote>
+</blockquote>
+</blockquote>
+<p><code>DataFrame.resample</code> snaps off-grid timestamps to the grid instead,
+but it needs an aggregation.</p>
 <p>This function drops the name of the index, because it reindexes
 onto a fresh <code>pd.date_range</code>. <code>asfreq</code> keeps the name. With
 <code>reindex</code>, pass <code>name=df.index.name</code> to <code>pd.date_range</code> to keep it.</p>
@@ -1395,7 +1407,15 @@ and <code>last_time_stamp</code> is not on the frequency grid.</p>
 <span class="normal">127</span>
 <span class="normal">128</span>
 <span class="normal">129</span>
-<span class="normal">130</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
 <span class="nd">@refactored_function</span><span class="p">(</span>
     <span class="n">message</span><span class="o">=</span><span class="p">(</span>
         <span class="s2">&quot;This function will be deprecated in a 1.x release. &quot;</span>
@@ -1483,10 +1503,18 @@ and <code>last_time_stamp</code> is not on the frequency grid.</p>
 
 <span class="sd">    !!!note</span>
 
-<span class="sd">        `reindex` and `asfreq` keep only the rows that lie on the</span>
-<span class="sd">        frequency grid, as does this function. Timestamps that are off the</span>
-<span class="sd">        grid are dropped, not moved. `DataFrame.resample` snaps</span>
-<span class="sd">        them to the grid instead, but it needs an aggregation.</span>
+<span class="sd">        This function raises a `ValueError` if an index timestamp between</span>
+<span class="sd">        the bounds is not on the frequency grid. `asfreq` and `reindex` do</span>
+<span class="sd">        not check this: they drop such rows silently, as they do for any</span>
+<span class="sd">        timestamp outside the bounds. To keep the check, compare the index</span>
+<span class="sd">        with the grid before you reindex:</span>
+
+<span class="sd">        &gt;&gt;&gt; grid = pd.date_range(df.index.min(), df.index.max(), freq=&quot;1h&quot;)</span>
+<span class="sd">        &gt;&gt;&gt; bool(df.index.difference(grid).empty)</span>
+<span class="sd">        True</span>
+
+<span class="sd">        `DataFrame.resample` snaps off-grid timestamps to the grid instead,</span>
+<span class="sd">        but it needs an aggregation.</span>
 
 <span class="sd">        This function drops the name of the index, because it reindexes</span>
 <span class="sd">        onto a fresh `pd.date_range`. `asfreq` keeps the name. With</span>
@@ -1764,15 +1792,7 @@ dictionary.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>janitor/timeseries.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span>
-<span class="normal">357</span>
-<span class="normal">358</span>
-<span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">361</span>
 <span class="normal">362</span>
 <span class="normal">363</span>
 <span class="normal">364</span>
@@ -1883,7 +1903,15 @@ dictionary.</p>
 <span class="normal">469</span>
 <span class="normal">470</span>
 <span class="normal">471</span>
-<span class="normal">472</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">flag_jumps</span><span class="p">(</span>
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span>
     <span class="n">scale</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="s2">&quot;percentage&quot;</span><span class="p">,</span>
@@ -2137,15 +2165,7 @@ timestamps.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>janitor/timeseries.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">213</span>
 <span class="normal">214</span>
 <span class="normal">215</span>
 <span class="normal">216</span>
@@ -2194,7 +2214,15 @@ timestamps.</p>
 <span class="normal">259</span>
 <span class="normal">260</span>
 <span class="normal">261</span>
-<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@pf</span><span class="o">.</span><span class="n">register_dataframe_method</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">sort_timestamps_monotonically</span><span class="p">(</span>
     <span class="n">df</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">direction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;increasing&quot;</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>

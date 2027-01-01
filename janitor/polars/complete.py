@@ -640,12 +640,16 @@ def _complete(
     elif isinstance(by, list):
         _columns.extend(by)
     maintain_order = "left" if sort else None
+    # A null in the key columns is a value to complete on, as in pandas'
+    # `complete`. Polars does not match nulls in a join by default, which
+    # would drop the original data for those rows.
     if fill_value is None:
         return uniques.join(
             df,
             on=_columns,
             how="left",
             coalesce=True,
+            nulls_equal=True,
             maintain_order=maintain_order,
         )
     if explicit is False:
@@ -655,6 +659,7 @@ def _complete(
         on=_columns,
         how="left",
         coalesce=True,
+        nulls_equal=True,
         maintain_order=maintain_order,
     )
     if explicit is False:

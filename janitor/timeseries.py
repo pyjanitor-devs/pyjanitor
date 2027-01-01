@@ -98,10 +98,18 @@ def fill_missing_timestamps(
 
     !!!note
 
-        `reindex` and `asfreq` keep only the rows that lie on the
-        frequency grid, as does this function. Timestamps that are off the
-        grid are dropped, not moved. `DataFrame.resample` snaps
-        them to the grid instead, but it needs an aggregation.
+        This function raises a `ValueError` if an index timestamp between
+        the bounds is not on the frequency grid. `asfreq` and `reindex` do
+        not check this: they drop such rows silently, as they do for any
+        timestamp outside the bounds. To keep the check, compare the index
+        with the grid before you reindex:
+
+        >>> grid = pd.date_range(df.index.min(), df.index.max(), freq="1h")
+        >>> bool(df.index.difference(grid).empty)
+        True
+
+        `DataFrame.resample` snaps off-grid timestamps to the grid instead,
+        but it needs an aggregation.
 
         This function drops the name of the index, because it reindexes
         onto a fresh `pd.date_range`. `asfreq` keeps the name. With

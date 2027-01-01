@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `excel_time_to_numeric` and `convert_to_datetime` now accept times in scientific notation with a decimal part, such as `"6.9444444444444447E-4"`. - PR #1920 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

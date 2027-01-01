@@ -61,15 +61,19 @@ def get_features_targets(
         `(X, Y)` the feature matrix (`X`) and the target matrix (`Y`).
             Both are pandas DataFrames.
     """
+    # pandas reads a tuple as the name of one column, not as several names
+    if isinstance(target_column_names, tuple) and target_column_names not in df.columns:
+        target_column_names = list(target_column_names)
+    if (
+        isinstance(feature_column_names, tuple)
+        and feature_column_names not in df.columns
+    ):
+        feature_column_names = list(feature_column_names)
+
     Y = df[target_column_names]
 
     if feature_column_names:
         X = df[feature_column_names]
     else:
-        if isinstance(target_column_names, (list, tuple)):
-            xcols = [c for c in df.columns if c not in target_column_names]
-        else:
-            xcols = [c for c in df.columns if target_column_names != c]
-
-        X = df[xcols]
+        X = df.drop(columns=target_column_names)
     return X, Y

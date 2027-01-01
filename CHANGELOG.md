@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
--   [BUG] The polars `convert_excel_date` keeps the time of day of fractional Excel serials and returns a datetime instead of a date. - Issue #1969 @dhanushgowdars
+-   [BUG] The polars `convert_excel_date` keeps the time of day of fractional Excel serials and returns a datetime instead of a date. - Issue #1969, PR #1970 @dhanushgowdars
 
 ## [v0.32.95] - 2027-01-01
 

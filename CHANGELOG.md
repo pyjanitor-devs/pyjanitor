@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 -   [DEPR] Add a deprecation warning for `fill_missing_timestamps`; use `pd.DataFrame.asfreq`, or `pd.DataFrame.reindex` with `pd.date_range` when explicit bounds are needed. The docstring now shows the pandas equivalents. - Issue #1045, PR #1910 @samukweku
+
+## [v0.32.95] - 2027-01-01
+
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199
 
 ## [v0.32.94] - 2027-01-01
@@ -836,7 +839,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.94...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.95...HEAD
+
+[v0.32.95]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.94...v0.32.95
 
 [v0.32.94]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.93...v0.32.94
 

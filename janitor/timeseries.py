@@ -272,7 +272,9 @@ def _flag_jumps_single_col(
         else:
             out = single_col_diffs.abs() > threshold
 
-    out = out.astype(int)
+    # With nullable dtypes the comparisons give pd.NA where there is no change
+    # to measure, such as in the first row. That is not a jump.
+    out = out.fillna(False).astype(int)
 
     return out
 

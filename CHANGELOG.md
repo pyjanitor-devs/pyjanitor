@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] The polars `convert_excel_date` keeps the time of day of fractional Excel serials and returns a datetime instead of a date. - Issue #1969, PR #1970 @dhanushgowdars
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

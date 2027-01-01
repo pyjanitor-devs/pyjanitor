@@ -41,15 +41,15 @@ def convert_excel_date(expr: pl.Expr) -> pl.Expr:
         >>> expression = pl.col("date").convert_excel_date().alias("date_")
         >>> df.with_columns(expression)
         shape: (3, 2)
-        ┌───────┬────────────┐
-        │ date  ┆ date_      │
-        │ ---   ┆ ---        │
-        │ i64   ┆ date       │
-        ╞═══════╪════════════╡
-        │ 39690 ┆ 2008-08-30 │
-        │ 39690 ┆ 2008-08-30 │
-        │ 37118 ┆ 2001-08-15 │
-        └───────┴────────────┘
+        ┌───────┬─────────────────────┐
+        │ date  ┆ date_               │
+        │ ---   ┆ ---                 │
+        │ i64   ┆ datetime[ms]        │
+        ╞═══════╪═════════════════════╡
+        │ 39690 ┆ 2008-08-30 00:00:00 │
+        │ 39690 ┆ 2008-08-30 00:00:00 │
+        │ 37118 ┆ 2001-08-15 00:00:00 │
+        └───────┴─────────────────────┘
 
     !!! info "New in version 0.28.0"
 
@@ -57,7 +57,7 @@ def convert_excel_date(expr: pl.Expr) -> pl.Expr:
         A polars Expression.
     """  # noqa: E501
     expression = pl.duration(days=expr)
-    expression += pl.date(year=1899, month=12, day=30)
+    expression += pl.datetime(year=1899, month=12, day=30, time_unit="ms")
     return expression
 
 

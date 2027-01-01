@@ -145,6 +145,8 @@ def _row_to_names_dispatch(  # noqa: F811
     row_numbers, df, remove_rows, remove_rows_above, separator
 ):
     headers = df.row(row_numbers, named=True)
+    if row_numbers < 0:
+        row_numbers += df.height
     headers = {col: str(repl) for col, repl in headers.items()}
     df = df.rename(mapping=headers)
     if remove_rows_above and remove_rows:
@@ -194,6 +196,7 @@ def _row_to_names_dispatch(  # noqa: F811
 
     for entry in row_numbers:
         check("entry in the row_numbers argument", entry, [int])
+    row_numbers = [entry + df.height if entry < 0 else entry for entry in row_numbers]
 
     expression = pl.all().gather(row_numbers)
     expression = expression.str.join(delimiter=separator)

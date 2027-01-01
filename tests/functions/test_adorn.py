@@ -162,6 +162,16 @@ def test_adorn_pct_formatting_digits(simple_df):
 
 
 @pytest.mark.functions
+def test_adorn_pct_formatting_float_error():
+    """Test that 0.575 is 57.5% and not 57.49999999999999% when rounding."""
+    df = pd.DataFrame({"answer": ["yes", "no"], "share": [23 / 40, 17 / 40]})
+    result = df.adorn_pct_formatting(digits=0)
+    assert result["share"].tolist() == ["58%", "42%"]
+    result = df.adorn_pct_formatting(digits=0, rounding="half up")
+    assert result["share"].tolist() == ["58%", "43%"]
+
+
+@pytest.mark.functions
 def test_adorn_pct_formatting_invalid_rounding(simple_df):
     """Test that invalid rounding method raises ValueError."""
     with pytest.raises(ValueError):

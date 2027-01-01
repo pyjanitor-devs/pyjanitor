@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `adorn_pct_formatting` no longer rounds some percentages the wrong way because of a floating point error, such as 57.5% to `57%`. - PR #1959 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

@@ -298,3 +298,19 @@ def test_default_cleaning_keeps_missing_values(missing, kwargs):
     result = df.currency_column_to_numeric("amount", **kwargs)
 
     assert_frame_equal(result, expected)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("text", ["-", "n.a.", "sold-out", "foo"])
+def test_default_cleaning_text_without_digits(text):
+    """Text with hyphens or dots but no digits is a non-numeric value."""
+    df = pd.DataFrame({"amount": ["$1.50", text, "-3"]})
+
+    result = df.currency_column_to_numeric("amount")
+    assert_frame_equal(result, pd.DataFrame({"amount": [1.5, np.nan, -3.0]}))
+
+    result = df.currency_column_to_numeric("amount", fill_all_non_numeric=0)
+    assert_frame_equal(result, pd.DataFrame({"amount": [1.5, 0.0, -3.0]}))
+
+    result = df.currency_column_to_numeric("amount", remove_non_numeric=True)
+    assert_frame_equal(result, pd.DataFrame({"amount": [1.5, -3.0]}, index=[0, 2]))

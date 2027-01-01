@@ -619,5 +619,43 @@ def test_mixed_type_column_names():
 
     result = df.flag_jumps(scale="absolute", threshold=2)
 
+    assert result.columns.tolist() == ["a", 0, "0_jump_flag", "a_jump_flag"]
     assert result["a_jump_flag"].tolist() == [0, 1, 0]
     assert result["0_jump_flag"].tolist() == [0, 0, 1]
+
+
+@pytest.mark.timeseries
+@pytest.mark.parametrize("names", [[1, 2, 10], [2.5, 10.5]])
+def test_number_column_names_keep_numeric_order(names):
+    """Flag columns of number names are in numeric order, not in text order."""
+    df = pd.DataFrame([range(len(names))] * 2, columns=names)
+
+    result = df.flag_jumps(scale="absolute", threshold=2)
+
+    flags = [f"{name}_jump_flag" for name in names]
+    assert result.columns.tolist() == names + flags
+
+
+@pytest.mark.timeseries
+def test_mixed_type_column_names_strict():
+    """With strict=True, only the mixed-type names in the dicts get a flag."""
+    df = pd.DataFrame({"a": [1, 5, 6], 0: [1, 1, 9], "b": [1, 2, 3]})
+
+    result = df.flag_jumps(
+        scale={"a": "absolute", 0: "absolute"}, threshold={"a": 2, 0: 2}, strict=True
+    )
+
+    assert result.columns.tolist() == ["a", 0, "b", "0_jump_flag", "a_jump_flag"]
+    assert result["a_jump_flag"].tolist() == [0, 1, 0]
+    assert result["0_jump_flag"].tolist() == [0, 0, 1]
+
+
+@pytest.mark.timeseries
+def test_same_flag_name_raises_error():
+    """Two columns can't share a flag column, as one flag would be lost."""
+    df = pd.DataFrame({"a": [1, 5, 6], "0": [1, 1, 9], 0: [1, 2, 3]})
+
+    with pytest.raises(
+        JanitorError, match="would both get the flag column '0_jump_flag'"
+    ):
+        df.flag_jumps(scale="absolute", threshold=0.5)

@@ -105,3 +105,37 @@ def test_fail_column_val_not_in_columns(missingdata_df):
     """
     with pytest.raises(ValueError):
         missingdata_df.flag_nulls(columns=["c"])
+
+
+@pytest.mark.functions
+def test_flag_nulls_duplicate_columns():
+    """Test flag_nulls with duplicate column names."""
+    df = pd.DataFrame(
+        [[1, None], [2, 3], [None, 4]],
+        columns=["A", "A"],
+    )
+    original = df.copy(deep=True)
+
+    expected = df.copy()
+    expected["null_flag"] = [1, 0, 1]
+
+    result = df.flag_nulls()
+
+    assert_frame_equal(result, expected)
+    assert_frame_equal(df, original)
+
+
+@pytest.mark.functions
+def test_flag_nulls_selected_duplicate_columns():
+    """Test explicit selection of duplicate column names."""
+    df = pd.DataFrame(
+        [[1, None, 5], [2, 3, None], [None, 4, 7], [8, 9, 10]],
+        columns=["A", "A", "B"],
+    )
+
+    expected = df.copy()
+    expected["null_flag"] = [1, 0, 1, 0]
+
+    result = df.flag_nulls(columns=["A"])
+
+    assert_frame_equal(result, expected)

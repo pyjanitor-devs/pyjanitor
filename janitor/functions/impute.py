@@ -134,8 +134,9 @@ def impute(
 
         value = df.agg(value)
 
-        # special treatment for mode
+        # special treatment for mode, which is empty
+        # if there are only missing values
         if statistic_column_name == "mode":
-            value = {key: val.at[0] for key, val in value.items()}
+            value = {key: val.at[0] for key, val in value.items() if not val.empty}
 
     return df.fillna(value=value)

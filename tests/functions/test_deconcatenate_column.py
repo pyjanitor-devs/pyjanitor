@@ -1,8 +1,10 @@
 import pandas as pd
 import pytest
+
 from pandas.testing import assert_frame_equal
 
 import janitor  # noqa: F401
+from janitor.errors import JanitorError
 
 
 @pytest.mark.functions
@@ -118,3 +120,12 @@ data = {
     "animals@#$%^": ["rabbit", "leopard", "lion"] * 3,
     "cities": ["Cambridge", "Shanghai", "Basel"] * 3,
 }
+
+
+@pytest.mark.functions
+def test_deconcatenate_column_wrong_number_of_names():
+    df = pd.DataFrame({"m": ["1-x", "2-y"]})
+    with pytest.raises(
+        JanitorError, match="You need to provide 2 names to `new_column_names`"
+    ):
+        df.deconcatenate_column("m", sep="-", new_column_names=["only_one"])

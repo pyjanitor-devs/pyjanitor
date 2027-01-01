@@ -5,6 +5,7 @@ import pytest
 
 import janitor  # noqa: F401
 import janitor.timeseries  # noqa: F401
+from janitor.errors import JanitorError
 
 
 @pytest.fixture
@@ -50,3 +51,20 @@ def test_sort_timestamps_monotonically_strict(timeseries_dataframe):
         direction="increasing", strict=True
     )
     assert df.equals(timeseries_dataframe)
+
+
+@pytest.mark.timeseries
+@pytest.mark.parametrize("direction", ["ascending", "Increasing", ""])
+def test_sort_timestamps_monotonically_unknown_direction(
+    timeseries_dataframe, direction
+):
+    """Test that an unknown direction raises instead of sorting in reverse"""
+    expected_error_msg = (
+        f"Unrecognized direction: '{direction}'. "
+        "Must be one of: ['increasing', 'decreasing']."
+    )
+
+    with pytest.raises(JanitorError) as error_info:
+        timeseries_dataframe.sort_timestamps_monotonically(direction=direction)
+
+    assert str(error_info.value) == expected_error_msg

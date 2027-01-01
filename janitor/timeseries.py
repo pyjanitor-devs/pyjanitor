@@ -355,6 +355,8 @@ def flag_jumps(
         JanitorError: If `direction` is not one of
             `("increasing", "decreasing", "any")`.
         JanitorError: If `threshold` is less than `0.0`.
+        JanitorError: If two columns would get the same flag column name,
+            such as `0` and `"0"`.
 
     Returns:
         DataFrame that has `flag jump` columns.
@@ -383,14 +385,30 @@ def flag_jumps(
         # Append a flag col for each col in the DataFrame
         cols = df.columns
 
+    try:
+        cols = sorted(cols)
+    except TypeError:
+        # Names of different types can't be compared with each other
+        cols = sorted(cols, key=str)
+
+    flag_sources = {}
+    for col in cols:
+        flag_name = f"{col}_jump_flag"
+        if flag_name in flag_sources:
+            raise JanitorError(
+                f"Columns {flag_sources[flag_name]!r} and {col!r} would both "
+                f"get the flag column '{flag_name}'. Rename one of them first."
+            )
+        flag_sources[flag_name] = col
+
     columns_to_add = {}
-    for col in sorted(cols):
+    for flag_name, col in flag_sources.items():
         # Allow arguments to be a mix of dict and single instances
         s = scale.get(col, "percentage") if isinstance(scale, dict) else scale
         d = direction.get(col, "any") if isinstance(direction, dict) else direction
         t = threshold.get(col, 0.0) if isinstance(threshold, dict) else threshold
 
-        columns_to_add[f"{col}_jump_flag"] = _flag_jumps_single_col(
+        columns_to_add[flag_name] = _flag_jumps_single_col(
             df, col, scale=s, direction=d, threshold=t
         )
 

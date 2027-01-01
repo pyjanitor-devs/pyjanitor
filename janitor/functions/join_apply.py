@@ -71,5 +71,7 @@ def join_apply(
     Returns:
         A pandas DataFrame with new column appended.
     """  # noqa: E501
-    df = df.copy().join(df.apply(func, axis=1).rename(new_column_name))
-    return df
+    result = df.apply(func, axis=1).rename(new_column_name)
+    # Join by position, because index labels can be repeated
+    joined = df.reset_index(drop=True).join(result.reset_index(drop=True))
+    return joined.set_axis(df.index, axis="index")

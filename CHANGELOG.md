@@ -10,6 +10,7 @@
 
 -   [BUG] `select_columns` respects `invert=True` on a grouped DataFrame instead of ignoring it. - PR #1953 @PedroFlores199
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
+-   [BUG] `move` with `position="after"` no longer places the moved rows or columns one position too far when `target` is one of them. - PR #1947 @tm-droid
 
 ## [v0.32.93] - 2026-12-29
 

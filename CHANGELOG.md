@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 -   [DOC] Show pandas flags for values outside a fixed range. - Issue #708, PR #1931 @Ceylan-T
+-   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
 ## [v0.32.93] - 2026-12-29
 

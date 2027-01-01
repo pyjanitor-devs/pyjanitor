@@ -52,6 +52,22 @@ def test_scale_mad_suffix_and_clip():
 
 
 @pytest.mark.functions
+def test_scale_mad_clip_leaves_skipped_columns_unchanged():
+    """`clip` does not apply to a column that is skipped for its zero MAD."""
+    df = pd.DataFrame({"x": [1, 2, 3, 100], "y": [2024, 2024, 2024, 2025]})
+
+    result = df.scale_mad(clip=3)
+    assert (result["x"].abs() <= 3).all()
+    assert_series_equal(result["y"], df["y"])
+
+    result = df.scale_mad(columns=["y"], clip=3, suffix="_mad")
+    assert_series_equal(result["y_mad"], df["y"], check_names=False)
+
+    result = df.scale_mad(columns=["y"], clip=0.5, zero_mad="center")
+    assert result["y"].tolist() == [0, 0, 0, 0.5]
+
+
+@pytest.mark.functions
 def test_scale_mad_callable_column_selector():
     """columns can be a callable that returns column names (e.g. numeric only)."""
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})

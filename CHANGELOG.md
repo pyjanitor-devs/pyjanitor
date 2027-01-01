@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v0.32.94] - 2027-01-01
+
 -   [BUG] `select_columns` respects `invert=True` on a grouped DataFrame instead of ignoring it. - PR #1953 @PedroFlores199
 -   [DOC] Document how to sync a fork with upstream `dev`. - Issue #539, PR #1838 @ericmjl
 
@@ -831,7 +833,9 @@ We thank all contributors
 who have helped make `pyjanitor`
 the package that it is today.
 
-[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.93...HEAD
+[Unreleased]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.94...HEAD
+
+[v0.32.94]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.93...v0.32.94
 
 [v0.32.93]: https://github.com/pyjanitor-devs/pyjanitor/compare/v0.32.92...v0.32.93
 

@@ -718,6 +718,26 @@ def test_no_column_names(df_checks):
     )
 
 
+@pytest.mark.parametrize("columns_name", ["year", "shop", "sales"])
+def test_names_to_named_columns(columns_name):
+    """names_to is used even if the columns have a name, as after a pivot."""
+    df = pd.DataFrame({"shop": ["A", "B"], "2023": [5, 4], "2024": [7, 6]})
+    df = df.rename_axis(columns=columns_name)
+    result = df.pivot_longer(index="shop", names_to="when", values_to="sales")
+    expected = df.melt("shop", var_name="when", value_name="sales")
+    assert_frame_equal(result, expected)
+
+
+def test_named_columns_no_names_to():
+    """The name of the columns is the default for names_to."""
+    df = pd.DataFrame({"shop": ["A", "B"], "2023": [5, 4], "2024": [7, 6]})
+    result = df.rename_axis(columns="year").pivot_longer(index="shop")
+    assert_frame_equal(result, df.melt("shop", var_name="year"))
+    # it used to overwrite the index column
+    with pytest.raises(ValueError, match="in names_to already exist"):
+        df.rename_axis(columns="shop").pivot_longer(index="shop")
+
+
 @pytest.fixture
 def test_df():
     """Fixture DataFrame"""

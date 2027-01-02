@@ -661,9 +661,9 @@ def _data_checks_pivot_longer(
                 raise ValueError(f"'{word}' is duplicated in names_to.")
             uniques.add(word)
 
-    else:
-        if not any((names_sep, names_pattern)):
-            names_to = ["variable"]
+    elif not any((names_sep, names_pattern)):
+        # like pandas' melt, use the name of the columns if there is one
+        names_to = [df.columns.name or "variable"]
 
     check("values_to", values_to, [str, list, tuple])
     if isinstance(values_to, (list, tuple)):
@@ -892,11 +892,7 @@ def _data_checks_pivot_longer(
             raise ValueError(
                 "Kindly ensure there is no None in the names for the column levels."
             )
-    elif (
-        not isinstance(df.columns, pd.MultiIndex)
-        and not any((names_sep, names_pattern))
-        and (not df.columns.names[0])
-    ):
+    elif not any((names_sep, names_pattern)):
         if not df_copied:
             df = df.copy(deep=False)
         df.columns = pd.Index(df.columns, name=names_to[0])

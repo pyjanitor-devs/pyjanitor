@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `read_csvs` reads every file when files in different folders share a name (and reads a repeated path once per entry when `separate_df=False`), and raises `ValueError` with `separate_df=True` instead of dropping files. - PR #1923 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

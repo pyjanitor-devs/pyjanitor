@@ -201,7 +201,11 @@ def _currency_column_to_numeric(
                 [int, float],
             )
             return mapped_x
-    return "".join(i for i in x if i in acceptable_currency_characters)
+    cleaned = "".join(i for i in x if i in acceptable_currency_characters)
+    # Text such as "n.a." or "sold-out" leaves only "." or "-", not a number.
+    if not any(i.isdigit() for i in cleaned):
+        return ""
+    return cleaned
 
 
 def _replace_empty_string_with_none(column_series):

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `sas_numeric_to_date` returns one result per date (or per time) when the other argument is a single value, instead of only the first. - PR #1933 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

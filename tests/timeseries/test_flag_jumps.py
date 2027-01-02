@@ -610,3 +610,18 @@ def test_flag_jumps_on_issue_provided_use_case():
     assert result.filter(regex="flag").equals(expected_df)
 
     # Cleanup - none necessary
+
+
+@pytest.mark.timeseries
+@pytest.mark.parametrize("dtype", ["Int64", "Float64"])
+@pytest.mark.parametrize("scale", ["absolute", "percentage"])
+@pytest.mark.parametrize("direction", ["increasing", "decreasing", "any"])
+def test_nullable_dtypes(dtype, scale, direction):
+    """Nullable columns get the same flags as NumPy columns."""
+    df = pd.DataFrame({"col1": [1, 5, None, 7, 2, 2]}, dtype="float64")
+    kwargs = {"scale": scale, "direction": direction, "threshold": 0.5}
+
+    result = df.astype(dtype).flag_jumps(**kwargs)
+    expected = df.flag_jumps(**kwargs)
+
+    pd.testing.assert_series_equal(result["col1_jump_flag"], expected["col1_jump_flag"])

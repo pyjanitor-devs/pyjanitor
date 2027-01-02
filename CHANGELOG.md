@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] `scale_mad` no longer clips the columns that it skips for having a zero MAD. - PR #1956 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

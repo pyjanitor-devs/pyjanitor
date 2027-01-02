@@ -147,7 +147,8 @@ def scale_mad(
                 raise ValueError(f"MAD is zero for column '{col}'.")
         else:
             scaled = (series - median) / (mad * MAD_SCALE_FACTOR)
-        if clip is not None:
+        # A skipped column keeps its original values, so it is not clipped.
+        if clip is not None and scaled is not series:
             scaled = scaled.clip(lower=-clip, upper=clip)
         target = f"{col}{suffix}" if suffix is not None else col
         if suffix is not None:

@@ -534,3 +534,44 @@ def test_select_str_multiindex(multiindex):
     expected = multiindex.select_columns("bar")
     actual = multiindex.loc(axis=1)[["bar"]]
     assert_frame_equal(expected, actual)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
+    "column_names",
+    [
+        "a",
+        ["a", "cities"],
+        ["Bell__Chart", "a"],
+        "Bell__*",
+    ],
+)
+def test_select_columns_idempotent(dataframe, column_names):
+    """Repeated calls to select_columns should return the same result."""
+    once = dataframe.select_columns(column_names)
+    twice = once.select_columns(column_names)
+    assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_select_columns_multiindex_idempotent(multiindex):
+    """Repeated calls to select_columns on a MultiIndex should be idempotent."""
+    once = multiindex.select_columns("bar")
+    twice = once.select_columns("bar")
+    assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_select_columns_callable_idempotent(dataframe):
+    """Repeated calls with a callable selector should be idempotent."""
+    once = dataframe.select_columns(is_numeric_dtype)
+    twice = once.select_columns(is_numeric_dtype)
+    assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_select_columns_invert_raises_on_repeat(dataframe):
+    """Repeated calls with invert=True raise KeyError once the column is gone."""
+    once = dataframe.select_columns("a", invert=True)
+    with pytest.raises(KeyError, match="No match was returned for 'a'"):
+        once.select_columns("a", invert=True)

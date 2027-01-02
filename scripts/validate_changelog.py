@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
+from pathlib import Path
 from typing import NamedTuple
 
 _HUNK = re.compile(r"^@@ -(?P<old>\d+)(?:,\d+)? \+(?P<new>\d+)(?:,\d+)? @@")
@@ -100,13 +101,8 @@ def _structural_line(text: str) -> bool:
     )
 
 
-def validate_changelog_diff(
-    base: str,
-    head: str,
-    diff: str,
-    allow_backfill: bool = False,
-) -> list[str]:
-    """Return errors for new entries outside ``[Unreleased]``.
+def misplaced_entries(base: str, head: str, diff: str) -> list[tuple[int, str]]:
+    """Return ``(line number, section)`` for entries outside ``[Unreleased]``.
 
     A paired replacement in the same historical section is treated as an edit
     to existing history, which permits typo fixes without permitting a new
@@ -115,9 +111,8 @@ def validate_changelog_diff(
 
     base_lines = base.splitlines()
     head_lines = head.splitlines()
-    errors = []
-    hunks = _parse_diff(diff)
-    for hunk in hunks:
+    misplaced = []
+    for hunk in _parse_diff(diff):
         for index, added in enumerate(hunk.added):
             if _structural_line(added.text):
                 continue
@@ -127,17 +122,37 @@ def validate_changelog_diff(
                 paired_removed is not None
                 and _section_at(base_lines, paired_removed.number) == section
             )
-            if section != "Unreleased" and not same_section_edit and not allow_backfill:
-                section_name = section or "no section"
-                errors.append(
-                    f"CHANGELOG.md:{added.number}: entry added under [{section_name}]; "
-                    "new entries must be under [Unreleased]"
-                )
-    return errors
+            if section != "Unreleased" and not same_section_edit:
+                misplaced.append((added.number, section or "no section"))
+    return misplaced
+
+
+def validate_changelog_diff(
+    base: str,
+    head: str,
+    diff: str,
+    allow_backfill: bool = False,
+) -> list[str]:
+    """Return errors for new entries outside ``[Unreleased]``."""
+
+    misplaced = misplaced_entries(base, head, diff)
+    if allow_backfill:
+        return []
+    return [
+        f"CHANGELOG.md:{number}: entry added under [{section}]; "
+        "new entries must be under [Unreleased]"
+        for number, section in misplaced
+    ]
+
+
+WORKTREE = "WORKTREE"
 
 
 def _git_diff(base: str, head: str) -> str:
-    """Return the uncolored changelog diff between two git revisions."""
+    """Return the uncolored changelog diff between a revision and a head.
+
+    ``head`` is a git revision, or ``WORKTREE`` for the file as it is on disk.
+    """
 
     result = subprocess.run(
         [
@@ -147,7 +162,7 @@ def _git_diff(base: str, head: str) -> str:
             "--unified=0",
             "--no-ext-diff",
             base,
-            head,
+            *([] if head == WORKTREE else [head]),
             "--",
             "CHANGELOG.md",
         ],
@@ -163,7 +178,11 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, help="base git revision")
-    parser.add_argument("--head", default="HEAD", help="head git revision")
+    parser.add_argument(
+        "--head",
+        default="HEAD",
+        help=f"head git revision, or {WORKTREE} to read CHANGELOG.md from disk",
+    )
     parser.add_argument(
         "--allow-backfill",
         action="store_true",
@@ -171,12 +190,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    head_result = subprocess.run(
-        ["git", "show", f"{args.head}:CHANGELOG.md"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    if args.head == WORKTREE:
+        head_text = Path("CHANGELOG.md").read_text(encoding="utf-8")
+    else:
+        head_text = subprocess.run(
+            ["git", "show", f"{args.head}:CHANGELOG.md"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
     base_result = subprocess.run(
         ["git", "show", f"{args.base}:CHANGELOG.md"],
         check=True,
@@ -185,7 +207,7 @@ def main() -> None:
     )
     errors = validate_changelog_diff(
         base_result.stdout,
-        head_result.stdout,
+        head_text,
         _git_diff(args.base, args.head),
         allow_backfill=args.allow_backfill,
     )

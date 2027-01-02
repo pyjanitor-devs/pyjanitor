@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [DOC] Show pandas flags for values outside a fixed range. - Issue #708, PR #1931 @Ceylan-T
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

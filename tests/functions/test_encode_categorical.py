@@ -298,3 +298,30 @@ def test_all_cat_not_None(df):
     categories = pd.CategoricalDtype(categories=[3, 1, 2], ordered=True)
     expected = df.astype({"numbers": categories})
     assert expected["numbers"].equals(result["numbers"])
+
+
+@pytest.mark.functions
+def test_encode_categorical_idempotent(dataframe):
+    """Repeated calls to encode_categorical should return the same result."""
+    once = dataframe.encode_categorical(column_names=["animals@#$%^", "cities"])
+    twice = once.encode_categorical(column_names=["animals@#$%^", "cities"])
+    pd.testing.assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("order", ["sort", "appearance"])
+def test_encode_categorical_ordered_idempotent(order):
+    """Repeated calls with sort/appearance ordering should be idempotent."""
+    df = pd.DataFrame({"names": ["b", "a", "c", "b"]})
+    once = df.encode_categorical(names=order)
+    twice = once.encode_categorical(names=order)
+    pd.testing.assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_encode_categorical_explicit_categories_idempotent():
+    """Repeated calls with explicit categories should be idempotent."""
+    df = pd.DataFrame({"numbers": [1, 2, 3, 2]})
+    once = df.encode_categorical(numbers=np.array([3, 1, 2]))
+    twice = once.encode_categorical(numbers=np.array([3, 1, 2]))
+    pd.testing.assert_frame_equal(once, twice)

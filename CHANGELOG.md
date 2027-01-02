@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+-   [BUG] Selecting labels with a glob such as `"*length*"` no longer raises `KeyError` when PyArrow is installed, and `*` also matches a line break in the label. - PR #1968 @PedroFlores199
+
 ## [v0.32.95] - 2027-01-01
 
 -   [BUG] `coalesce` works on nullable integer columns with any index when a row is missing in every column, and keeps the dtype returned by `fillna` for mixed-dtype columns. - PR #1932 @PedroFlores199

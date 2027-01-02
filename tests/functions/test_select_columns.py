@@ -93,6 +93,32 @@ def test_select_column_names_glob_inputs(dataframe, invert, expected):
 
 @pytest.mark.functions
 @pytest.mark.parametrize(
+    "glob,expected",
+    [
+        ("*length*", ["sepal_length", "petal_length_cm", "length"]),
+        ("*p*l*", ["sepal_length", "petal_length_cm"]),
+        ("[sp]*_l*h", ["sepal_length"]),
+    ],
+)
+def test_select_column_names_inner_wildcards(glob, expected):
+    """Wildcards work anywhere in the glob, also with PyArrow strings."""
+    columns = ["sepal_length", "petal_length_cm", "species", "length"]
+    df = pd.DataFrame([range(4)], columns=columns)
+
+    assert df.select_columns(glob).columns.tolist() == expected
+
+
+@pytest.mark.functions
+def test_select_column_names_glob_line_break():
+    """A wildcard also matches a line break in the label."""
+    df = pd.DataFrame([range(3)], columns=["Total\nSales", "Total cost", "Year"])
+    expected = ["Total\nSales", "Total cost"]
+
+    assert df.select_columns("Total*").columns.tolist() == expected
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize(
     "columns",
     [
         ["a", "Bell__Chart", "foo"],

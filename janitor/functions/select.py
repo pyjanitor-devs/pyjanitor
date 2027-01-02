@@ -644,14 +644,14 @@ def _select_regex(index, arg, source="regex"):
         if source == "fnmatch":
             arg, regex = arg
             # fnmatch.translate() produces patterns like (?s:col.*)\Z
-            # (or \z on Python 3.12+) which use inline flags (?s:)
-            # and \Z/\z anchors not supported by pyarrow's RE2 regex
-            # engine (used in pandas 3.0+ with the default
-            # string[pyarrow] dtype).
-            # Convert to RE2-compatible: strip (?s:...) wrapper and
-            # replace \Z/\z with $.
-            regex = re.sub(r"^\(\?s:", "", regex)
-            regex = re.sub(r"\)\\[zZ]$", "$", regex)
+            # (or \z on Python 3.14+), and wraps a wildcard that is not at
+            # the end in an atomic group: (?s:(?>.*?col).*)\Z
+            # pyarrow's RE2 regex engine (used in pandas 3.0+ with the
+            # default string dtype) supports neither \Z nor atomic groups.
+            # Convert to RE2-compatible: replace \Z/\z with $, and use a
+            # normal group, which matches the same labels.
+            regex = re.sub(r"\\[zZ]$", "$", regex)
+            regex = regex.replace("(?>.*?", "(?:.*?")
             bools = index.str.match(regex, na=False)
         else:
             bools = index.str.contains(arg, na=False, regex=True)

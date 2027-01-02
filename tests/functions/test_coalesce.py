@@ -117,3 +117,30 @@ def test_coalesce_mixed_type_column_labels_missing():
 
     with pytest.raises(KeyError, match="No match was returned"):
         df.coalesce("b", 0)
+
+
+@pytest.mark.functions
+def test_coalesce_idempotent():
+    """Repeated calls to coalesce should return the same result."""
+    df = pd.DataFrame({"a": [1.0, np.nan, 3.0], "b": [2.0, 4.0, np.nan]})
+    once = df.coalesce("a", "b")
+    twice = once.coalesce("a", "b")
+    assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_coalesce_target_column_idempotent():
+    """Repeated calls with target_column_name should be idempotent."""
+    df = pd.DataFrame({"a": [1.0, np.nan, 3.0], "b": [2.0, 4.0, np.nan]})
+    once = df.coalesce("a", "b", target_column_name="merged")
+    twice = once.coalesce("a", "b", target_column_name="merged")
+    assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+def test_coalesce_mixed_type_column_labels_idempotent():
+    """Repeated calls with mixed-type column labels should be idempotent."""
+    df = pd.DataFrame({"a": [1.0, np.nan], 0: [2.0, 3.0]})
+    once = df.coalesce("a", 0)
+    twice = once.coalesce("a", 0)
+    assert_frame_equal(once, twice)

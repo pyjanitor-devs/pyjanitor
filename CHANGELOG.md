@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- [TST] Add idempotence tests for `coalesce()` - PR #1975 @AaronShen123
 
 ## [v0.32.95] - 2027-01-01
 

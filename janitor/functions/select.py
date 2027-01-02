@@ -286,12 +286,16 @@ def select_columns(
         invert: Whether or not to invert the selection.
             This will result in the selection
             of the complement of the columns provided.
+            On a grouped object, the grouping column is selected too
+            unless it is also listed in `*args`.
 
     Returns:
         A pandas DataFrame, Series, or GroupBy object, with the specified columns selected.
     """  # noqa: E501
     if isinstance(df, DataFrameGroupBy):
-        return _get_columns_on_a_grouped_object(group=df, label=list(args))
+        return _get_columns_on_a_grouped_object(
+            group=df, label=list(args), invert=invert
+        )
     return _select(df, columns=list(args), invert=invert)
 
 
@@ -521,9 +525,13 @@ def select(
         A pandas DataFrame or Series with the specified rows and/or columns selected.
     """  # noqa: E501
     if args and isinstance(df, DataFrameGroupBy):
-        return _get_columns_on_a_grouped_object(group=df, label=list(args))
+        return _get_columns_on_a_grouped_object(
+            group=df, label=list(args), invert=invert
+        )
     if isinstance(df, DataFrameGroupBy):
-        return _get_columns_on_a_grouped_object(group=df, label=[columns])
+        return _get_columns_on_a_grouped_object(
+            group=df, label=[columns], invert=invert
+        )
     if args:
         check("invert", invert, [bool])
         if (index is not None) or (columns is not None):
@@ -606,7 +614,7 @@ def get_columns(group: DataFrameGroupBy | SeriesGroupBy, label: Any) -> pd.DataF
 
 
 def _get_columns_on_a_grouped_object(
-    group: DataFrameGroupBy | SeriesGroupBy, label: Any
+    group: DataFrameGroupBy | SeriesGroupBy, label: Any, invert: bool = False
 ) -> DataFrameGroupBy | SeriesGroupBy:
     """
     Helper function for selecting columns on a grouped object,
@@ -616,11 +624,14 @@ def _get_columns_on_a_grouped_object(
     Args:
         group: A Pandas GroupBy object.
         label: column(s) to select.
+        invert: Whether or not to invert the selection.
 
     Returns:
         A pandas groupby object.
     """
     check("groupby object", group, [DataFrameGroupBy, SeriesGroupBy])
+    if invert:
+        label = [DropLabel(label)]
     label = get_index_labels(label, group.obj, axis="columns")
     label = label if is_scalar(label) else list(label)
     return group[label]

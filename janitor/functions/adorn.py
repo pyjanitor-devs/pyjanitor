@@ -361,12 +361,10 @@ def adorn_pct_formatting(
     def format_pct(value):
         if pd.isna(value):
             return value
-        # Convert to percentage (multiply by 100)
-        pct_value = value * 100
-        # Round using Decimal for precision
-        rounded = Decimal(str(pct_value)).quantize(
-            Decimal(quantize_str), rounding=rounding_mode
-        )
+        # Convert to percentage as a Decimal: in floats, 0.575 * 100 is
+        # 57.49999999999999, which rounds the wrong way
+        pct_value = Decimal(str(value)) * 100
+        rounded = pct_value.quantize(Decimal(quantize_str), rounding=rounding_mode)
         result = str(rounded)
         if affix_sign:
             result += "%"

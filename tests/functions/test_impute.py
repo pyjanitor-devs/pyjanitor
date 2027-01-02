@@ -1,6 +1,7 @@
 """Tests for the `impute` functions"""
 
 import pytest
+import pandas as pd
 from pandas.testing import assert_frame_equal
 
 
@@ -60,3 +61,19 @@ def test_impute_error_with_invalid_inputs(missingdata_df):
         ValueError, match="Kindly specify a value or a statistic_column_name"
     ):
         missingdata_df.impute("a")
+
+@pytest.mark.functions
+def test_impute_value_idempotent(missingdata_df):
+    """Repeated calls to impute with a constant value should be idempotent."""
+    once = missingdata_df.impute("a", value=0)
+    twice = once.impute("a", value=0)
+    pd.testing.assert_frame_equal(once, twice)
+
+
+@pytest.mark.functions
+@pytest.mark.parametrize("statistic", ["mean", "median", "min", "max"])
+def test_impute_statistical_idempotent(missingdata_df, statistic):
+    """Repeated calls to impute with a statistic should be idempotent."""
+    once = missingdata_df.impute("a", statistic_column_name=statistic)
+    twice = once.impute("a", statistic_column_name=statistic)
+    pd.testing.assert_frame_equal(once, twice)
